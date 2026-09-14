@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "yapily-agent-plugin",
+  "version": "1.0.0",
+  "description": "Official Yapily plugin for AI coding assistants (Claude Code, Cursor, Codex) — skills for building pay-by-bank, data and cVRP integrations.",
+  "author": {
+    "name": "Yapily",
+    "url": "https://www.yapily.com"
+  },
+  "homepage": "https://www.yapily.com",
+  "license": "Apache-2.0",
+  "keywords": [
+    "yapily",
+    "open-banking",
+    "pay-by-bank",
+    "hosted-pages",
+    "payments",
+    "variable-recurring-payments",
+    "cvrp",
+    "account-information",
+    "ais"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Yapily",
+        "shortDescription": "Build Yapily open banking integrations",
+        "longDescription": "Skills and live documentation search for building Yapily integrations with Hosted Pages: one-off pay-by-bank payments, account and transaction data (AIS), and commercial variable recurring payments (cVRP). Includes the Yapily Docs MCP server so the agent can check API references and the OpenAPI spec as it works.",
+        "developerName": "Yapily",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.yapily.com",
+        "privacyPolicyURL": "https://www.yapily.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://www.yapily.com/legal/website-terms-of-use",
+        "defaultPrompt": [
+          "Add Yapily pay-by-bank checkout to my app using Hosted Pages",
+          "Connect a user's bank with Yapily and fetch their balances and transactions",
+          "Set up a Yapily commercial VRP mandate and charge customers monthly"
+        ]
+      }
+    }
+  }
+}

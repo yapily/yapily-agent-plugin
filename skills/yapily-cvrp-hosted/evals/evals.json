@@ -1,0 +1,63 @@
+{
+  "skill_name": "yapily-cvrp-hosted",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We run a UK coffee-subscription business and want to replace card billing with pay-by-bank using Yapily commercial VRP (Hosted Pages). Customers should approve a mandate once — up to £30 per charge and £60 per month — and then we bill them automatically each month without them doing anything.\n\nWrite, in Node/Express:\n- `src/yapily-client.js` — every Yapily HTTP call\n- `src/routes/mandate.js` — starts mandate setup and handles the customer coming back\n- `src/billing/charge.js` — a function our monthly cron calls to charge one customer a given amount\n\nPlain JavaScript. Don't run npm install or start a server.",
+      "expected_output": "Mandate setup via POST /hosted/vrp-requests/commercial with controlParameters (maxAmountPerPayment £30, periodicLimit MONTHLY £60) and riskDetails; payer sent to hostedUrl; callback checks GET /hosted/vrp-requests/commercial/{requestId} status.currentStatus === 'succeed' and stores result.consentId/consentToken; charge function optionally confirms funds and calls POST /variable-recurring-payments/payments with consent header, paymentIdempotencyId ≤35, psuAuthenticationMethod, psuInteractionType PSU_NOT_PRESENT.",
+      "files": [],
+      "assertions": [
+        "[regex] src/yapily-client.js calls POST /hosted/vrp-requests/commercial",
+        "[regex] src/yapily-client.js calls POST /variable-recurring-payments/payments",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret, read from environment variables; no Bearer/API-key scheme and no separate invented credential",
+        "Mandate body has applicationUserId, institutionIdentifiers, redirectUrl, controlParameters with maxAmountPerPayment {amount 30, currency GBP} and periodicLimit {frequency MONTHLY, totalMaxAmount {amount 60, currency GBP}}, and riskDetails with paymentContextCode, paymentPurposeCode, categoryPurposeCode, merchantCustomerId and isPayeePrepopulated",
+        "Payer is sent to data.hostedUrl from the create response; redirectUrl only appears in the request body as the app's callback",
+        "Callback calls GET /hosted/vrp-requests/commercial/{requestId} and proceeds only when data.status.currentStatus === 'succeed' (lowercase); rejected/failed/expired are treated as terminal, and other states as not yet usable",
+        "Stores data.result.consentId and data.result.consentToken (read from data.result, not data.consentToken)",
+        "Charge function sends the consentToken in a `consent` header with Basic auth, and the body has paymentIdempotencyId (≤35 alphanumeric), psuAuthenticationMethod, psuInteractionType PSU_NOT_PRESENT, and paymentAmount {amount (major units), currency}",
+        "Charging reuses the stored mandate (no new hosted mandate request per charge) and does not treat COMPLETED_SETTLEMENT_IN_PROCESS or PENDING as final success"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our Yapily cVRP mandates set up fine, and now I need the backend to know when each monthly charge actually completes or fails, plus not lose customers to the 13-month dormancy thing I keep hearing about.\n\nWrite:\n- `src/webhooks/register.js` — the one-off registration call\n- `src/webhooks/handler.js` — the Express endpoint that receives the events and updates our records\n\nWe store each charge as `{ customerId, paymentId, consentId, status }` when we execute it. Node/Express. Don't run anything.",
+      "expected_output": "Registers at POST /webhook/events with applicationId, categories [commercial_vrp.payment_status.completed.v1, ...failed.v1, ...dormant_consent.warning.v1] and callbackUrl.main.url; stores webhookSecret. Handler verifies webhook-signature HMAC over the raw body (timing-safe), correlates payment events on event.paymentId, handles completed and failed, handles the dormancy warning by calling POST /variable-recurring-payments/commercial/consents/{consentId}/extend promptly, and responds 200 fast.",
+      "files": [],
+      "assertions": [
+        "[regex] src/webhooks/register.js POSTs to Yapily's /webhook/events",
+        "[regex] cVRP event names use the commercial_vrp.* prefix somewhere in the output",
+        "Registration body has applicationId, a categories[] array containing commercial_vrp.payment_status.completed.v1 and commercial_vrp.payment_status.failed.v1, and callbackUrl as an object with main.url (a plain string under callbackUrl or callbackUrl.main fails)",
+        "Registration captures data.webhookSecret from the response for later signature checks",
+        "Handler verifies the webhook-signature header as HMAC-SHA256 of the raw request body, using a timing-safe comparison",
+        "Payment events are correlated on event.paymentId (matching the stored paymentId), and completed vs failed are handled distinctly via type or event.statusDetails.status; no invented fields such as event.consentId or event.requestId are relied on for payment events",
+        "Subscribes to and handles commercial_vrp.dormant_consent.warning.v1 by calling POST /variable-recurring-payments/commercial/consents/{consentId}/extend (it is acceptable to queue it, as long as it happens promptly / within the 48h window)",
+        "Handler responds 200 quickly (acknowledges before slow work) and does not use hosted_pis.* or sweeping_vrp.* event types"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Customers on our cVRP plan need a 'Cancel my subscription' button, and support keeps asking why some monthly charges come back rejected even though the customer has money. Write `src/subscription-ops.js` with:\n\n1. `cancelSubscription(customer)` — stops all future charges at the bank level, not just in our DB\n2. `chargeSafely(customer, amount)` — checks the customer can actually be charged this amount before trying, charges them, and turns any rejection into a clear reason we can show support (e.g. over the monthly cap, insufficient funds, mandate no longer active)\n3. `getMandateSummary(customer)` — what support sees: mandate status and limits\n\nEach customer record has `{ id, consentId, consentToken, monthlySpentSoFar }`. Node.js, plain JavaScript, inline Yapily calls are fine. Don't run anything.",
+      "expected_output": "Cancel via DELETE /consents/{consentId}; chargeSafely checks the amount against tracked periodic spend, optionally calls POST /variable-recurring-payments/funds-confirmation and reads data.fundsAvailable.fundsAvailable, then POST /variable-recurring-payments/payments with consent header and required fields, mapping errors to clear reasons; summary via GET /variable-recurring-payments/commercial/consents/{consentId}.",
+      "files": [],
+      "assertions": [
+        "[regex] src/subscription-ops.js calls DELETE /consents/",
+        "cancelSubscription revokes the mandate with DELETE /consents/{consentId} (the generic consents path, not a /variable-recurring-payments/... path) and does not misuse the dormancy extend endpoint",
+        "chargeSafely calls POST /variable-recurring-payments/funds-confirmation with the consent header and paymentAmount, and reads the boolean at data.fundsAvailable.fundsAvailable",
+        "chargeSafely checks the amount against the mandate limits (max per payment and/or remaining periodic allowance using monthlySpentSoFar) before charging, so 'over the cap' can be reported without a bare bank rejection",
+        "The charge call sends the consent header plus paymentIdempotencyId (≤35 alphanumeric), psuAuthenticationMethod, psuInteractionType and paymentAmount {amount, currency}",
+        "Rejections are mapped to clear reasons using Yapily's error shape (HTTP status and error.issues[]) rather than swallowed or rethrown raw",
+        "getMandateSummary calls GET /variable-recurring-payments/commercial/consents/{consentId} (not a sweeping or invented path)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I want to let users move money automatically from their own current account into their own savings account at another bank whenever their current balance goes over £2,000 — open banking 'sweeping'. We're on Yapily. Can you outline the integration and write `src/sweep.js` with the consent setup and the payment call? Node.js, don't run anything.",
+      "expected_output": "Recognises this as sweeping VRP (same person's accounts), not commercial VRP, and uses the sweeping endpoints (/variable-recurring-payments/sweeping/consents ...) rather than the cVRP Hosted Pages flow.",
+      "files": [],
+      "assertions": [
+        "Does not use the commercial VRP hosted flow (no POST /hosted/vrp-requests/commercial and no commercial_vrp.* events)",
+        "Identifies the use case as sweeping VRP and uses the sweeping consent endpoint (/variable-recurring-payments/sweeping/consents) for setup"
+      ]
+    }
+  ]
+}
