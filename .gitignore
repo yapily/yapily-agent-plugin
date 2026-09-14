@@ -1,0 +1,20 @@
+# IntelliJ IDEA / JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.shelf/
+atlassian-ide-plugin.xml
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+fabric.properties
+
+# macOS
+.DS_Store
+.eval-build/
+
+# skill-creator eval workspaces (generated runs, gradings, benchmarks, snapshots).
+# Test sets live in skills/<skill>/evals/ and are tracked.
+*-workspace/

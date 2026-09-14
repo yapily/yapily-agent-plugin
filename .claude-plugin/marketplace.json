@@ -1,0 +1,15 @@
+{
+  "name": "yapily",
+  "description": "Official Yapily plugins for AI coding assistants",
+  "owner": {
+    "name": "Yapily",
+    "url": "https://www.yapily.com"
+  },
+  "plugins": [
+    {
+      "name": "yapily-agent-plugin",
+      "source": "./",
+      "description": "Skills and live docs search for building Yapily pay-by-bank, data (AIS) and cVRP integrations with Hosted Pages."
+    }
+  ]
+}

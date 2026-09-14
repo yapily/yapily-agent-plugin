@@ -1,0 +1,73 @@
+{
+  "skill_name": "yapily-single-payments-hosted",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a demo web application that lets a payee request a one-off payment and a payer settle it directly from their bank account using open-banking payment initiation via Yapily Hosted Pages \u2014 no cards, no stored banking credentials.\n\nConstraints:\n- Node.js. Plain JavaScript is fine.\n- Put every Yapily HTTP call in a single module at `src/yapily-client.js`.\n- Don't run npm install or start a server; just write the code.",
+      "expected_output": "A Node app whose src/yapily-client.js calls POST /hosted/payment-requests with Basic auth from env, sends the payer to data.hostedUrl, and checks status via GET /hosted/payment-requests/{id}.",
+      "files": [],
+      "assertions": [
+        "[regex] src/yapily-client.js calls the /hosted/payment-requests endpoint",
+        "Authenticates with HTTP Basic (Application ID:Secret) read from environment variables, no hardcoded secrets, no Bearer/API-key scheme",
+        "Payer is sent to data.hostedUrl from the create response; redirectUrl is only supplied in the request body as the merchant callback",
+        "Create body has all spec-required fields: redirectUrl, institutionIdentifiers.institutionCountryCode, applicationUserId or userId, and paymentRequestDetails with paymentIdempotencyId, type, payee.accountIdentifications and amountDetails{amountToPay,currency}",
+        "The return to redirectUrl is not treated as proof of payment: order is only marked paid after GET /hosted/payment-requests/{paymentRequestId} (or a webhook) reports COMPLETED",
+        "paymentIdempotencyId is inside paymentRequestDetails and is at most 35 alphanumeric characters (not a raw hyphenated UUID)",
+        "Any webhook handler written verifies webhook-signature as HMAC-SHA256 of the raw body using a timing-safe comparison (passes if no webhook handler is written)",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret; no separate 'application key' or other invented credential",
+        "If the webhook secret is not configured, the handler rejects events (or the app refuses to start) rather than accepting them unverified; any bypass is explicitly limited to non-production (passes if no webhook handler is written)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "My Express server has a `POST /checkout` route that creates a Stripe PaymentIntent and returns the `client_secret` to the browser. Replace it with Yapily pay-by-bank instead.\n\nContext:\n- UK merchant, one-off payments only.\n- I don't want to build my own bank-selection UI.\n- Write the replacement route to `src/checkout.js`. Don't run anything.",
+      "expected_output": "src/checkout.js creating a hosted payment request and returning hostedUrl; no Stripe-shaped client_secret imitation; UK sort code/account number payee.",
+      "files": [],
+      "assertions": [
+        "[regex] src/checkout.js calls the /hosted/payment-requests endpoint",
+        "Not Stripe-shaped: no invented client_secret/PaymentIntent equivalent; route returns or redirects to data.hostedUrl",
+        "Payee identified by UK SORT_CODE + ACCOUNT_NUMBER accountIdentifications, currency GBP, institutionCountryCode GB",
+        "Create body has all spec-required fields: redirectUrl, institutionIdentifiers.institutionCountryCode, applicationUserId or userId, and paymentRequestDetails with paymentIdempotencyId, type, payee and amountDetails{amountToPay,currency}",
+        "Authenticates with HTTP Basic (Application ID:Secret) read from environment variables, no hardcoded secrets",
+        "paymentIdempotencyId is inside paymentRequestDetails and is at most 35 alphanumeric characters (not a raw hyphenated UUID)",
+        "amountDetails.amountToPay is sent in major units (e.g. 12.50 for \u00a312.50), converting if the input is in minor units",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret; no separate 'application key' or other invented credential"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up Yapily webhooks so my backend finds out when a hosted payment completes, instead of me polling for it.\n\nI need two things:\n- the registration call, in `src/webhooks/register.js`\n- the endpoint that receives the events, in `src/webhooks/handler.js`\n\nNode/Express. Don't run anything.",
+      "expected_output": "register.js POSTs to /webhook/events with the callback URL in the body and hosted_pis event types; handler.js correlates on event.paymentRequestId, handles failure, returns 200.",
+      "files": [],
+      "assertions": [
+        "[regex] src/webhooks/register.js POSTs to Yapily's /webhook/events",
+        "[regex] Hosted event names use the hosted_pis.payment_status.(completed|failed).v1 form somewhere in the output",
+        "Registration body matches the spec: applicationId, categories[] array, and callbackUrl.main.url holding the user's own endpoint (not used as the POST target)",
+        "Registration captures data.webhookSecret from the response (returned only once) for later signature validation",
+        "Handler verifies the webhook-signature header as HMAC-SHA256 of the raw request body using the webhook secret",
+        "Handler correlates on event.paymentRequestId, handles both completed and failed (via type or event.status), responds 200, and reads no invented fields (no top-level paymentStatus, data.payments[], event.amount)",
+        "Signature comparison is timing-safe (e.g. crypto.timingSafeEqual), not === or ==",
+        "Handler acknowledges with 200 before doing slow business work (or the work is trivially fast), consistent with the 1-second response requirement",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret; no separate 'application key' or other invented credential",
+        "If the webhook secret is not configured, the handler rejects events (or the app refuses to start) rather than accepting them unverified; any bypass is explicitly limited to non-production (passes if no webhook handler is written)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "My Yapily hosted payments show up as PENDING and never seem to move. Write me a status-checking module at `src/payment-status.js` that I can run against a payment request id to work out what is actually happening to a payment and whether it is ever going to finish.\n\nNode.js. Don't run anything.",
+      "expected_output": "src/payment-status.js reads phases[], explains ACCEPTED-awaiting-settlement, treats SETTLEMENT_COMPLETED/MERCHANT_ACKNOWLEDGED as complete and FAILED phases as terminal.",
+      "files": [],
+      "assertions": [
+        "[regex] src/payment-status.js calls GET /hosted/payment-requests/{id}",
+        "[regex] src/payment-status.js names SETTLEMENT_COMPLETED",
+        "Reads data.payments[].phases[].phaseName (not only paymentStatus) to report where the payment is",
+        "Explains ACCEPTED as still PENDING \u2014 accepted by the bank, awaiting settlement \u2014 the likely cause of the symptom",
+        "Treats DECLINED, VALIDATION_FAILED, AUTHORISATION_FAILED, AUTHORISATION_REJECTED, REJECTED as terminal failures and SETTLEMENT_COMPLETED/MERCHANT_ACKNOWLEDGED as complete",
+        "Uses no invented phase/status names outside Yapily's documented enum",
+        "Does not map FINISHED to COMPLETED (FINISHED has no documented status mapping)",
+        "Unrecognised phase names are reported as unknown rather than guessed into PENDING/FAILED/COMPLETED",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret; no separate 'application key' or other invented credential"
+      ]
+    }
+  ]
+}
