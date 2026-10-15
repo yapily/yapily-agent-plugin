@@ -17,7 +17,7 @@ so the agent can check the live API reference while it works.
 - [Yapily Docs MCP server](#yapily-docs-mcp-server)
 - [How the skills are evaluated](#how-the-skills-are-evaluated)
 - [Repository layout](#repository-layout)
-- [Checks](#checks)
+- [Static checks](#static-checks)
 - [Feedback](#feedback)
 - [License](#license)
 
@@ -166,14 +166,17 @@ mcp.json                         Yapily Docs MCP server (Agent Plugins format)
 AGENTS.md                        Rules for agents working in this repo, including how to run evals
 .claude/commands/run-evals.md    The /run-evals command for Claude Code
 scripts/                         CI checks (manifests, eval sets, API endpoints)
-.github/workflows/ci.yml         CI workflow
+.harness/ci.yaml                 Harness CI pipeline
+.harness/triggers/               Harness trigger definitions (pull request, push to main, nightly)
 lychee.toml, .gitleaks.toml      Link-checker and secret-scanner config
 ```
 
 ## Static checks
 
-Every pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml). The workflow also runs
-nightly, to catch changes to Yapily's API or docs.
+CI runs on [Harness](https://www.harness.io/), using the pipeline in [`.harness/ci.yaml`](.harness/ci.yaml).
+It runs on every pull request and every push to `main`, and nightly to catch changes to Yapily's API or
+docs. The triggers that start it are defined in [`.harness/triggers/`](.harness/triggers/). Harness stores
+triggers outside the repo, so if you change a trigger file, update the trigger in Harness to match.
 
 | Check | What it catches |
 |-------|-----------------|

@@ -1,0 +1,37 @@
+# Runs CI on pushes to main. Replaces GitHub Actions' `on: push: branches: [main]`.
+# Create in Harness: Pipeline > Triggers > New Trigger > YAML, then paste this file.
+trigger:
+  name: Push to main
+  identifier: push_main
+  enabled: true
+  description: Run CI on every push to main
+  tags: {}
+  orgIdentifier: YOUR_ORG_ID
+  projectIdentifier: YOUR_PROJECT_ID
+  pipelineIdentifier: yapily_agent_plugin_ci
+  source:
+    type: Webhook
+    spec:
+      type: Github
+      spec:
+        type: Push
+        spec:
+          connectorRef: YOUR_GITHUB_CONNECTOR
+          repoName: yapily/yapily-skills-plugin
+          autoAbortPreviousExecutions: true
+          payloadConditions:
+            - key: targetBranch
+              operator: Equals
+              value: main
+          headerConditions: []
+          actions: []
+  inputYaml: |
+    pipeline:
+      identifier: yapily_agent_plugin_ci
+      properties:
+        ci:
+          codebase:
+            build:
+              type: branch
+              spec:
+                branch: <+trigger.branch>
