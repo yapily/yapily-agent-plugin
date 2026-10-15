@@ -135,8 +135,23 @@ Latest results (one run per configuration):
 | `yapily-data-hosted` | 100% | 88% |
 | `yapily-cvrp-hosted` | 100% | 94% |
 
-To re-run the evals, use the
-[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) skill in Claude Code.
+### Running the evals
+
+Run the evals in Claude Code from a clone of this repo, with the
+[skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) plugin installed:
+
+```
+/run-evals yapily-data-hosted                    # one skill, with skill vs without
+/run-evals all                                   # every skill
+/run-evals yapily-data-hosted --baseline previous  # did my SKILL.md edit help?
+/run-evals yapily-data-hosted --runs 3           # repeat runs, for variance
+/run-evals yapily-data-hosted --cases 1,3        # only some eval IDs
+```
+
+Each skill takes about 1M tokens and 15–30 minutes, which is why evals aren't part of CI. Run them when you
+change a `SKILL.md`. Results go in the gitignored `<skill>-workspace/` folder, and a review viewer opens in
+your browser. If the pass rates change, update the results table above by hand. For the full rules the
+command follows, see [`.claude/commands/run-evals.md`](.claude/commands/run-evals.md).
 
 ## Repository layout
 
@@ -149,12 +164,13 @@ skills/<skill>/evals/            Test set and API ground truth (not loaded by ag
 plugin.json                      Agent Plugins manifest, with Codex listing details
 mcp.json                         Yapily Docs MCP server (Agent Plugins format)
 AGENTS.md                        Rules for agents working in this repo, including how to run evals
+.claude/commands/run-evals.md    The /run-evals command for Claude Code
 scripts/                         CI checks (manifests, eval sets, API endpoints)
 .github/workflows/ci.yml         CI workflow
 lychee.toml, .gitleaks.toml      Link-checker and secret-scanner config
 ```
 
-## Checks
+## Static checks
 
 Every pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml). The workflow also runs
 nightly, to catch changes to Yapily's API or docs.
@@ -182,8 +198,8 @@ scripts/check-all.sh --offline   # skip checks that need the internet
 The script prints a summary and exits non-zero if any check fails. It reports a missing tool as `SKIP`, not
 `FAIL`, so you can run it before installing everything. CI runs every check.
 
-The skill evals aren't part of CI. They're slow and use a lot of tokens. Run them when you change a
-`SKILL.md` (see [How the skills are evaluated](#how-the-skills-are-evaluated)).
+The skill evals aren't part of CI. Run them with `/run-evals` when you change a `SKILL.md` (see
+[Running the evals](#running-the-evals)).
 
 ## Feedback
 
