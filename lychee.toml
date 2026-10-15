@@ -1,4 +1,4 @@
-# Link checker config for lychee (https://lychee.cli.rs). Used by .github/workflows/ci.yml.
+# Link checker config for lychee (https://lychee.cli.rs). Used by .harness/ci.yaml and scripts/check-all.sh.
 
 # The MCP server endpoint only answers MCP clients; plain GETs return 405 by design.
 exclude = [

@@ -7,7 +7,7 @@
 # Tools (macOS): brew install uv gitleaks lychee
 #                npm install -g @anthropic-ai/claude-code
 # A missing tool is reported as SKIP, not FAIL. CI runs every check.
-# Keep these commands in step with .github/workflows/ci.yml.
+# Keep these commands in step with .harness/ci.yaml.
 
 set -uo pipefail
 
