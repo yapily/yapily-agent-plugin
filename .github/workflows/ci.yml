@@ -30,11 +30,11 @@ jobs:
         with:
           node-version: 22
 
-      - uses: astral-sh/setup-uv@v10.3.0 # setup-uv publishes no floating major tag
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
 
       - name: Claude Code plugin and marketplace (strict)
         run: |
-          npm install --global @anthropic-ai/claude-code
+          npm install --global @anthropic-ai/claude-code --ignore-scripts
           claude plugin validate --strict .
           claude plugin validate --strict ./.claude-plugin/plugin.json
 
@@ -70,7 +70,7 @@ jobs:
         run: python3 scripts/check_api_endpoints.py
 
       - name: Links resolve
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml --no-progress 'README.md' 'skills/**/SKILL.md'
           fail: true
