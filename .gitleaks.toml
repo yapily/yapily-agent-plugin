@@ -1,0 +1,16 @@
+# gitleaks config. Extends the default rules with allowlists for known false positives.
+# Each entry below was reviewed on 2026-10-15. Add new entries only after confirming a finding
+# isn't a real credential.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder credentials in curl examples (APPLICATION_ID:APPLICATION_SECRET)"
+regexTarget = "match"
+regexes = ['''-u\s+APPLICATION_(ID|KEY):APPLICATION_SECRET''']
+
+[[allowlists]]
+description = "Example consent tokens copied from Yapily's public OpenAPI spec (since removed from the repo)"
+paths = ['''^evals/\.ground-truth/openapi\.json$''']
+commits = ["04439a6aaa07ce90ec4bb8c99c129341c94145ae"]

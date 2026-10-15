@@ -17,6 +17,7 @@ so the agent can check the live API reference while it works.
 - [Yapily Docs MCP server](#yapily-docs-mcp-server)
 - [How the skills are evaluated](#how-the-skills-are-evaluated)
 - [Repository layout](#repository-layout)
+- [Checks](#checks)
 - [Feedback](#feedback)
 - [License](#license)
 
@@ -140,15 +141,49 @@ To re-run the evals, use the
 ## Repository layout
 
 ```
-skills/<skill>/SKILL.md      The skill itself
-skills/<skill>/evals/        Test set and API ground truth (not loaded by agents)
-.claude-plugin/plugin.json   Claude Code plugin manifest
+skills/<skill>/SKILL.md          The skill itself
+skills/<skill>/evals/            Test set and API ground truth (not loaded by agents)
+.claude-plugin/plugin.json       Claude Code plugin manifest
 .claude-plugin/marketplace.json  Claude Code marketplace listing
-.mcp.json                    Yapily Docs MCP server (Claude Code format)
-plugin.json                  Agent Plugins manifest, with Codex listing details
-mcp.json                     Yapily Docs MCP server (Agent Plugins format)
-AGENTS.md                    Rules for agents working in this repo, including how to run evals
+.mcp.json                        Yapily Docs MCP server (Claude Code format)
+plugin.json                      Agent Plugins manifest, with Codex listing details
+mcp.json                         Yapily Docs MCP server (Agent Plugins format)
+AGENTS.md                        Rules for agents working in this repo, including how to run evals
+scripts/                         CI checks (manifests, eval sets, API endpoints)
+.github/workflows/ci.yml         CI workflow
+lychee.toml, .gitleaks.toml      Link-checker and secret-scanner config
 ```
+
+## Checks
+
+Every pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml). The workflow also runs
+nightly, to catch changes to Yapily's API or docs.
+
+| Check | What it catches |
+|-------|-----------------|
+| `claude plugin validate --strict` | Invalid Claude Code plugin or marketplace manifest |
+| `skills-ref validate` | Skills that break the [Agent Skills spec](https://agentskills.io/specification) |
+| `scripts/check_manifests.py` | Manifests that fail their schemas, or that drift out of sync (name, version, MCP URL) |
+| `scripts/check_evals.py` | Malformed eval sets |
+| `scripts/check_api_endpoints.py` | Skills that mention an endpoint missing from Yapily's OpenAPI spec |
+| lychee | Broken links in the README and skills |
+| gitleaks | Secrets committed anywhere in the git history |
+
+To run every check locally, install the tools once, then run the script:
+
+```bash
+brew install uv gitleaks lychee            # macOS; see each tool's docs for other platforms
+npm install -g @anthropic-ai/claude-code   # skip if you already have Claude Code
+
+scripts/check-all.sh             # all checks
+scripts/check-all.sh --offline   # skip checks that need the internet
+```
+
+The script prints a summary and exits non-zero if any check fails. It reports a missing tool as `SKIP`, not
+`FAIL`, so you can run it before installing everything. CI runs every check.
+
+The skill evals aren't part of CI. They're slow and use a lot of tokens. Run them when you change a
+`SKILL.md` (see [How the skills are evaluated](#how-the-skills-are-evaluated)).
 
 ## Feedback
 

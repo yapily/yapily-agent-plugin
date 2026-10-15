@@ -1,0 +1,18 @@
+# Link checker config for lychee (https://lychee.cli.rs). Used by .github/workflows/ci.yml.
+
+# The MCP server endpoint only answers MCP clients; plain GETs return 405 by design.
+exclude = [
+  "^https://docs\\.yapily\\.com/mcp/?$",
+  # Example URLs used in SKILL.md request bodies.
+  "^https://(merchant|app)\\.example\\.com",
+  "^https://api\\.yapily\\.com",
+  "^https://console\\.yapily\\.com",
+  # GitHub links to this repo (private until published) and its issues.
+  "^https://github\\.com/yapily/",
+]
+
+# Treat rate-limit responses as OK rather than failing the build.
+accept = ["200..=299", "429"]
+
+max_retries = 3
+timeout = 30
