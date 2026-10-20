@@ -209,7 +209,10 @@ Check `error.issues[].code` before asking the user to reconnect.
 - **Not every institution supports every feature.** Request a narrow `featureScope` and
   handle a feature being unavailable.
 - **Sandbox authorises instantly; real banks do not.** Test with realistic timings.
-
+- **Application scoping**: Application credentials are scoped for Hosted Pages, Direct API, or both. New applications have Hosted Pages scope only.
+  Features that need Direct API scope, such as bulk, scheduled, periodic, and international payments, return a 401 error
+  until this scope is enabled. [Contact support](https://docs.yapily.com/resources/support.md) to enable Direct API scope
+  for your application. See [Hosted Pages vs Direct API feature availability](https://docs.yapily.com/concepts/hosted-vs-api.md) for the full list.
 ## Verification checklist
 
 - [ ] Application ID and Secret from env, HTTP Basic, no literals in code

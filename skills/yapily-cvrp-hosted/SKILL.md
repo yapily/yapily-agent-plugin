@@ -300,6 +300,10 @@ configured, reject events rather than accepting them unverified.
   browser — it authorises charges.
 - **Setup is the slow path, execution is the fast one.** Do not rebuild a mandate per
   payment; that defeats the product.
+- **Application scoping**: Application credentials are scoped for Hosted Pages, Direct API, or both. New applications have Hosted Pages scope only. 
+  Features that need Direct API scope, such as bulk, scheduled, periodic, and international payments, return a 401 error
+  until this scope is enabled. [Contact support](https://docs.yapily.com/resources/support.md) to enable Direct API scope
+  for your application. See [Hosted Pages vs Direct API feature availability](https://docs.yapily.com/concepts/hosted-vs-api.md) for the full list.
 
 ## Verification checklist
 
