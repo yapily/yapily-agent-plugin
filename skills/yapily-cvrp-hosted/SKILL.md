@@ -17,6 +17,8 @@ Commercial VRP lets a payer authorise a **mandate** once; afterwards your busine
 individual payments against it without sending the payer back to their bank. Hosted Pages
 is the pre-built mandate-setup flow — it handles bank selection, the regulatory disclosure
 screens and SCA.
+Before using cVRP, customers need to get in contact with Yapily Support to set up VRP Mandate 
+templates and merchant configs.
 
 cVRP in Yapily has two phases:
 
@@ -43,6 +45,7 @@ There is no official Yapily SDK or npm package; call the REST API directly.
 ## When NOT to use this skill
 
 - **One-off payments** — use the single-payments Hosted Pages skill.
+- **Bulk payments**
 - **Sweeping VRP** — moving money between accounts the *same person* owns. Different
   endpoints (`/variable-recurring-payments/sweeping/consents`) and **not a Hosted Pages
   flow** — sweeping returns an authorisation URL you redirect to directly.
