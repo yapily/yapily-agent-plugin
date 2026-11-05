@@ -1,0 +1,38 @@
+# Runs CI on pull requests. Replaces GitHub Actions' `on: pull_request`.
+# Create in Harness: Pipeline > Triggers > New Trigger > YAML, then paste this file.
+trigger:
+  name: Pull request
+  identifier: pull_request
+  enabled: true
+  description: Run CI on pull request open, reopen and new commits
+  tags: {}
+  orgIdentifier: YOUR_ORG_ID
+  projectIdentifier: YOUR_PROJECT_ID
+  pipelineIdentifier: yapily_agent_plugin_ci
+  source:
+    type: Webhook
+    spec:
+      type: Github
+      spec:
+        type: PullRequest
+        spec:
+          connectorRef: YOUR_GITHUB_CONNECTOR
+          repoName: yapily/yapily-skills-plugin
+          # Cancel the previous run when new commits land on the same PR.
+          autoAbortPreviousExecutions: true
+          payloadConditions: []
+          headerConditions: []
+          actions:
+            - Open
+            - Reopen
+            - Synchronize
+  inputYaml: |
+    pipeline:
+      identifier: yapily_agent_plugin_ci
+      properties:
+        ci:
+          codebase:
+            build:
+              type: PR
+              spec:
+                number: <+trigger.prNumber>

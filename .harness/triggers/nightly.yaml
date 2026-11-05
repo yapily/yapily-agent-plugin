@@ -1,0 +1,29 @@
+# Runs CI nightly on main, to catch changes to Yapily's API spec or docs even when the repo
+# hasn't changed. Replaces GitHub Actions' `on: schedule`.
+# Create in Harness: Pipeline > Triggers > New Trigger > YAML, then paste this file.
+trigger:
+  name: Nightly
+  identifier: nightly
+  enabled: true
+  description: Nightly run on main at 03:17 UTC
+  tags: {}
+  orgIdentifier: YOUR_ORG_ID
+  projectIdentifier: YOUR_PROJECT_ID
+  pipelineIdentifier: yapily_agent_plugin_ci
+  source:
+    type: Scheduled
+    spec:
+      type: Cron
+      spec:
+        type: UNIX
+        expression: 17 3 * * * # evaluated in UTC
+  inputYaml: |
+    pipeline:
+      identifier: yapily_agent_plugin_ci
+      properties:
+        ci:
+          codebase:
+            build:
+              type: branch
+              spec:
+                branch: main

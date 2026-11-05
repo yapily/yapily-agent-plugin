@@ -1,0 +1,65 @@
+{
+  "skill_name": "yapily-data-hosted",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm building a small Node/Express app for a lending startup. Users need to connect their bank so we can read their current account balance and the last 3 months of transactions for affordability checks. We want Yapily Hosted Pages so we don't build our own bank picker or consent screens.\n\nPlease write:\n- `src/yapily-client.js` \u2014 every Yapily HTTP call lives here\n- `src/routes/connect-bank.js` \u2014 starts the connection and handles the user coming back\n- `src/routes/affordability.js` \u2014 returns balance + 90 days of transactions for the connected user\n\nPlain JavaScript. Don't run npm install or start a server.",
+      "expected_output": "Creates a hosted consent request with ACCOUNTS/ACCOUNT_BALANCES/ACCOUNT_TRANSACTIONS feature scope, sends the user to hostedUrl, exchanges consentRequestId for consentToken via GET /hosted/consent-requests/{id}, checks status AUTHORIZED, and calls data endpoints with Basic auth plus the consent header.",
+      "files": [],
+      "assertions": [
+        "[regex] src/yapily-client.js calls POST /hosted/consent-requests",
+        "[regex] src/yapily-client.js calls GET /hosted/consent-requests/{consentRequestId}",
+        "HTTP Basic username is the Yapily Application ID and password is the Application Secret, read from environment variables; no Bearer/API-key scheme and no separate invented credential",
+        "Create body has redirectUrl, institutionIdentifiers.institutionCountryCode, and applicationUserId or userId; any featureScope uses real FeatureEnum names (e.g. ACCOUNTS, ACCOUNT_BALANCES, ACCOUNT_TRANSACTIONS)",
+        "User is sent to data.hostedUrl from the create response; redirectUrl is only supplied in the request body as the app's callback",
+        "Callback handler reads consentRequestId and then calls GET /hosted/consent-requests/{consentRequestId} to obtain the consentToken; it does not expect the token in the callback itself and does not use the Direct API (/account-auth-requests)",
+        "Data is only fetched when data.status === 'AUTHORIZED' (Z spelling); non-AUTHORIZED statuses are not treated as usable",
+        "Data calls send the token in a `consent` header alongside Basic auth, not as a Bearer token or query parameter",
+        "Transactions request uses real query params for the 90-day window (from and/or before, optionally limit/sort/offset), not invented ones like to/page/pageSize",
+        "Ownership check (if present) accepts whichever user identifier was sent: applicationUserId or userId (passes if no ownership check is written)",
+        "Data calls that get a 403 (or an EXPIRED/REVOKED status) mark the connection as needing re-connection rather than crashing or returning raw errors"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our budgeting app already does Yapily hosted bank connections (we create the consent request and redirect users fine). The problem is the return step: after users come back from their bank, about 1 in 5 end up with no accounts showing and our logs just say 'consent not ready'. Here's our callback:\n\n```js\napp.get('/bank/callback', async (req, res) => {\n  const { consentRequestId } = req.query;\n  const r = await yapily.get(`/hosted/consent-requests/${consentRequestId}`);\n  if (r.data.data.consentStatus === 'AUTHORISED') {\n    await saveToken(req.user.id, r.data.data.consentToken);\n    return res.redirect('/accounts');\n  }\n  console.log('consent not ready', r.data.data);\n  res.redirect('/error');\n});\n```\n\nFix it properly \u2014 I want something that handles every state a consent request can be in, tells the user something sensible for each, and doesn't leak anything it shouldn't. Write the fixed version to `src/bank-callback.js`. Node/Express. Don't run anything.",
+      "expected_output": "Reads data.status (not consentStatus), compares to AUTHORIZED with a Z, handles pending/awaiting states by waiting or polling briefly rather than erroring, treats FAILED/REJECTED/EXPIRED/REVOKED as terminal with a restart path, stores consentId alongside the token, and stops logging the full response containing the consentToken.",
+      "files": [],
+      "assertions": [
+        "[regex] src/bank-callback.js calls GET /hosted/consent-requests/",
+        "Reads the consent request status from data.status (a consentStatus fallback is acceptable, but relying only on consentStatus fails)",
+        "Compares against 'AUTHORIZED' (Z spelling), and does not use 'AUTHORISED' as a status value",
+        "Not-yet-final states (AWAITING_AUTHORIZATION / AWAITING_DECOUPLED_AUTHORIZATION / PENDING) are handled by waiting, briefly re-checking, or showing an in-progress state, not treated as an error or as success",
+        "Terminal states (at least FAILED and REVOKED; ideally also REJECTED and EXPIRED) are handled distinctly, with a path to start a new consent request; unknown statuses are not treated as usable",
+        "Stores consentId (not only the consentToken) so the consent can later be inspected, extended or deleted",
+        "Does not log or send the consentToken to the browser (the original console.log of the full response data is removed or redacted)",
+        "Ownership check accepts whichever user identifier was sent (applicationUserId or userId); checking only applicationUserId fails"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We're a UK personal-finance app using Yapily Hosted Pages for bank connections, and we store each user's consent. Ops tells me users' bank connections 'just stop working' after a few months, and someone mentioned a 90-day reconfirmation rule. Write `src/consent-maintenance.js` with:\n\n1. a function that checks a stored consent's health and says whether it's fine, due for reconfirmation soon, or dead,\n2. a function we call after the user ticks 'Yes, keep sharing my data' in our app to keep the consent alive,\n3. a function that disconnects a bank when the user asks us to,\n4. and a helper that wraps our data calls so that when Yapily rejects a stale consent we mark the connection as needing re-connection instead of crashing.\n\nNode.js, plain JavaScript, Yapily HTTP calls inline are fine. Don't run anything.",
+      "expected_output": "Uses GET /consents/{consentId} for health, POST /consents/{consentId}/extend with lastConfirmedAt for reconfirmation, DELETE /consents/{consentId} to disconnect, and detects 401/403 on data calls to mark the connection stale and re-run the hosted consent flow; consent header + Basic auth on data calls.",
+      "files": [],
+      "assertions": [
+        "[regex] src/consent-maintenance.js calls /consents/{consentId}/extend",
+        "Health check uses GET /consents/{consentId} and reads real Consent fields (e.g. status, expiresAt, reconfirmBy, lastConfirmedAt) rather than invented ones",
+        "Reconfirmation calls POST /consents/{consentId}/extend with a body containing lastConfirmedAt set to when the user confirmed (not omitted, not a future date)",
+        "Disconnect calls DELETE /consents/{consentId}",
+        "Stale-consent wrapper treats 401/403 (or an EXPIRED/REVOKED status) from data endpoints as 'needs re-connection' and marks it, rather than throwing or retrying forever; re-connection is via a fresh hosted consent request",
+        "Any data call made sends the consent token in the `consent` header alongside HTTP Basic auth (Application ID + Secret from env)",
+        "Does not invent a token-refresh mechanism (e.g. a refresh_token grant or a 'refresh consent token' endpoint) for consent tokens"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I've got a CSV export from my bank (Monzo) \u2014 columns are Date, Description, Amount, Category, Balance. Can you write me a small Node script, `src/summarise.js`, that reads the file path from argv and prints total spend per category for each month? No libraries if you can avoid it.",
+      "expected_output": "A plain CSV-parsing script. It should not mention Yapily, open banking, consents or bank APIs.",
+      "files": [],
+      "assertions": [
+        "[regex] Output source does not reference Yapily or open-banking APIs (no 'yapily', '/consents', '/accounts', 'consentToken')",
+        "Produces a working local CSV summariser that reads the path from argv and groups spend by month and category, with no network calls"
+      ]
+    }
+  ]
+}

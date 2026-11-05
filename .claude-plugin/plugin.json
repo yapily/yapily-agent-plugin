@@ -1,0 +1,12 @@
+{
+  "name": "yapily-agent-plugin",
+  "description": "Official Yapily plugin for AI coding assistants (Claude Code, Cursor, Codex) — skills for building pay-by-bank, data and cVRP integrations.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Yapily",
+    "url": "https://www.yapily.com"
+  },
+  "homepage": "https://www.yapily.com",
+  "repository": "https://github.com/yapily/yapily-skills-plugin",
+  "license": "Apache-2.0"
+}
