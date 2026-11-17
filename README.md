@@ -127,14 +127,6 @@ Every prompt runs twice, once with the skill and once without it. Both runs can 
 each output against `api-ground-truth.md`, never against the skill's own text. For the full rules, see
 [`AGENTS.md`](AGENTS.md).
 
-Latest results (one run per configuration):
-
-| Skill | With skill | Without skill |
-|-------|-----------:|--------------:|
-| `yapily-single-payments-hosted` | 100% | 86% |
-| `yapily-data-hosted` | 100% | 88% |
-| `yapily-cvrp-hosted` | 100% | 94% |
-
 ### Running the evals
 
 Run the evals in Claude Code from a clone of this repo, with the
