@@ -210,9 +210,3 @@ The skill evals aren't part of CI. Run them with `/run-evals` when you change a 
 - **Problems with Yapily's docs:** ask your agent to use the MCP server's `submit_feedback` tool, or contact
   [Yapily support](https://docs.yapily.com/resources/support)
 
-## License
-
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
-
-"Yapily" is a trademark of Yapily Ltd. The license doesn't grant permission to use Yapily's trade names,
-trademarks or product names (see section 6 of the License).
