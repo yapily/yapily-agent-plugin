@@ -124,8 +124,7 @@ The skill evals aren't part of CI. Run them with `/run-evals` when you change a 
 
 ## Feedback
 
-- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-skills-plugin/issues)
-- **Problems with Yapily's docs:** ask your agent to use the MCP server's `submit_feedback` tool, or contact
+- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-skills-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
 
 ## License
