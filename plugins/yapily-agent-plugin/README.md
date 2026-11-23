@@ -107,8 +107,7 @@ For other agents, see their MCP setup guide and use the URL above with the strea
 
 ## Feedback
 
-- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-skills-plugin/issues)
-- **Problems with Yapily's docs:** ask your agent to use the MCP server's `submit_feedback` tool, or contact
+- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-skills-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
 
 ## Privacy
