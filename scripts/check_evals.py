@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check each skill's eval set is well formed.
 
-For every skills/<skill>/ directory:
-- evals/evals.json exists and parses.
+Skills live in plugins/yapily-agent-plugin/skills/<skill>/ and their eval sets in evals/<skill>/,
+outside the plugin folder so they don't ship. For every skill:
+- evals/<skill>/evals.json exists and parses.
 - skill_name matches the folder name.
 - every eval has an int id (unique), a non-empty prompt and expected_output, a list of files
-  that exist (relative to the skill folder), and a non-empty list of string assertions.
-- evals/api-ground-truth.md exists and isn't empty.
+  that exist (relative to evals/<skill>/), and a non-empty list of string assertions.
+- evals/<skill>/api-ground-truth.md exists and isn't empty.
+Also fails if an evals/<skill>/ folder has no matching skill.
 
 Uses only the standard library.
 """
@@ -15,31 +17,38 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SKILLS = ROOT / "plugins" / "yapily-agent-plugin" / "skills"
+EVALS = ROOT / "evals"
 errors = []
 summary = []
 
-skill_dirs = sorted(p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file())
+skill_dirs = sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
 if not skill_dirs:
-    errors.append("no skills found under skills/")
+    errors.append(f"no skills found under {SKILLS.relative_to(ROOT)}/")
+
+skill_names = {p.name for p in skill_dirs}
+for orphan in sorted(p.name for p in EVALS.iterdir() if p.is_dir() and p.name not in skill_names):
+    errors.append(f"evals/{orphan}/: no matching skill in {SKILLS.relative_to(ROOT)}/")
 
 for skill in skill_dirs:
-    rel = skill.relative_to(ROOT)
-    evals_path = skill / "evals" / "evals.json"
-    truth_path = skill / "evals" / "api-ground-truth.md"
+    eval_dir = EVALS / skill.name
+    rel = eval_dir.relative_to(ROOT)
+    evals_path = eval_dir / "evals.json"
+    truth_path = eval_dir / "api-ground-truth.md"
 
     if not truth_path.is_file() or not truth_path.read_text().strip():
-        errors.append(f"{rel}/evals/api-ground-truth.md: missing or empty")
+        errors.append(f"{rel}/api-ground-truth.md: missing or empty")
 
     try:
         data = json.loads(evals_path.read_text())
     except FileNotFoundError:
-        errors.append(f"{rel}/evals/evals.json: missing")
+        errors.append(f"{rel}/evals.json: missing")
         continue
     except json.JSONDecodeError as e:
-        errors.append(f"{rel}/evals/evals.json: invalid JSON ({e})")
+        errors.append(f"{rel}/evals.json: invalid JSON ({e})")
         continue
 
-    where = f"{rel}/evals/evals.json"
+    where = f"{rel}/evals.json"
     if data.get("skill_name") != skill.name:
         errors.append(f"{where}: skill_name {data.get('skill_name')!r} != folder {skill.name!r}")
 
@@ -68,7 +77,7 @@ for skill in skill_dirs:
             errors.append(f"{label}: 'files' must be a list")
         else:
             for f in files:
-                if not (skill / f).exists():
+                if not (eval_dir / f).exists():
                     errors.append(f"{label}: input file not found: {f}")
 
         assertions = ev.get("assertions")

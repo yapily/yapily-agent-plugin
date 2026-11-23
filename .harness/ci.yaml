@@ -72,7 +72,7 @@ pipeline:
                           set -euo pipefail
                           export PATH="$PWD/.tools/bin:$PATH"
                           claude plugin validate --strict .
-                          claude plugin validate --strict ./.claude-plugin/plugin.json
+                          claude plugin validate --strict ./plugins/yapily-agent-plugin
 
                   - step:
                       type: Run
@@ -84,7 +84,7 @@ pipeline:
                         command: |-
                           set -euo pipefail
                           export PATH="$PWD/.tools/bin:$PATH"
-                          for skill in skills/*/; do
+                          for skill in plugins/yapily-agent-plugin/skills/*/; do
                             uvx --from 'git+https://github.com/agentskills/agentskills@69ef37e9424c#subdirectory=skills-ref' \
                               skills-ref validate "$skill"
                           done
@@ -162,4 +162,5 @@ pipeline:
                           curl -sSfL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz" \
                             | tar -xz
                           LYCHEE=$(find . -maxdepth 2 -name lychee -type f | head -1)
-                          "$LYCHEE" --config lychee.toml --no-progress README.md 'skills/**/SKILL.md'
+                          "$LYCHEE" --config lychee.toml --no-progress README.md \
+                            plugins/yapily-agent-plugin/README.md 'plugins/yapily-agent-plugin/skills/**/SKILL.md'

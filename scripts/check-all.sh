@@ -13,6 +13,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
+PLUGIN=plugins/yapily-agent-plugin
 SKILLS_REF='git+https://github.com/agentskills/agentskills@69ef37e9424c#subdirectory=skills-ref'
 
 offline=false
@@ -46,12 +47,12 @@ run() {
 
 claude_validate() {
   claude plugin validate --strict . &&
-    claude plugin validate --strict ./.claude-plugin/plugin.json
+    claude plugin validate --strict "./$PLUGIN"
 }
 
 skills_ref() {
   local rc=0
-  for s in skills/*/; do
+  for s in "$PLUGIN"/skills/*/; do
     uvx --quiet --from "$SKILLS_REF" skills-ref validate "$s" || rc=1
   done
   return $rc
@@ -63,7 +64,7 @@ run "Manifests stay in sync"             no  python3 python3 scripts/check_manif
 run "Manifests match their schemas"      yes uv      uv run --quiet --no-project --with jsonschema scripts/check_manifests.py
 run "Eval sets are well formed"          no  python3 python3 scripts/check_evals.py
 run "Skill endpoints exist in OpenAPI"   yes python3 python3 scripts/check_api_endpoints.py
-run "Links resolve"                      yes lychee  lychee --config lychee.toml --no-progress README.md 'skills/**/SKILL.md'
+run "Links resolve"                      yes lychee  lychee --config lychee.toml --no-progress README.md "$PLUGIN/README.md" "$PLUGIN/skills/**/SKILL.md"
 run "No secrets in git history"          no  gitleaks gitleaks git --redact --config .gitleaks.toml .
 run "No secrets in uncommitted files"    no  gitleaks gitleaks dir --redact --config .gitleaks.toml .
 

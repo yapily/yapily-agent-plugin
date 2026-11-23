@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check every API endpoint mentioned in the skills exists in Yapily's OpenAPI spec.
 
-Scans skills/*/SKILL.md for "METHOD /path" references (GET, POST, PUT, PATCH, DELETE) and checks
+Scans plugins/yapily-agent-plugin/skills/*/SKILL.md for "METHOD /path" references (GET, POST, PUT, PATCH, DELETE) and checks
 that each path exists in the spec and supports that method.
 
 Use --spec <file> to check against a local copy instead of downloading it.
@@ -32,7 +32,7 @@ else:
 paths = {p: {m.upper() for m in ops} for p, ops in spec.get("paths", {}).items()}
 
 refs = {}  # (method, path) -> [locations]
-for skill_md in sorted((ROOT / "skills").glob("*/SKILL.md")):
+for skill_md in sorted((ROOT / "plugins" / "yapily-agent-plugin" / "skills").glob("*/SKILL.md")):
     for lineno, line in enumerate(skill_md.read_text().splitlines(), 1):
         for method, path in REF.findall(line):
             path = path.rstrip(".,)")
