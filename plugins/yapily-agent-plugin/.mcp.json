@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "yapily-docs": {
+      "type": "http",
+      "url": "https://docs.yapily.com/mcp"
+    }
+  }
+}

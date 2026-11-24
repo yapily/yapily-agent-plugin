@@ -1,5 +1,5 @@
 ---
-description: Run the eval suite for one or more Yapily skills (with skill vs without), grade the results and open the review viewer. Use when the user wants to evaluate, benchmark or re-test a skill under skills/.
+description: Run the eval suite for one or more Yapily skills (with skill vs without), grade the results and open the review viewer. Use when the user wants to evaluate, benchmark or re-test a skill under plugins/yapily-agent-plugin/skills/.
 argument-hint: "<skill-name|all> [--baseline previous] [--runs N] [--cases 1,3]"
 disable-model-invocation: true
 ---
@@ -13,8 +13,8 @@ This repo's rules in `AGENTS.md` take precedence over skill-creator's defaults w
 
 Read the arguments:
 
-- **Skill:** a folder name under `skills/`, such as `yapily-data-hosted`, or `all` for every skill that
-  has `evals/evals.json`. If none is given, list the skills and ask which one.
+- **Skill:** a folder name under `plugins/yapily-agent-plugin/skills/`, such as `yapily-data-hosted`, or
+  `all` for every skill that has `evals/<skill>/evals.json`. If none is given, list the skills and ask which one.
 - **`--baseline previous`:** compare against the previous version instead of no skill. Snapshot the
   current `SKILL.md` into `<skill>-workspace/skill-snapshot-<date>/` before running, and point the baseline
   runs at the snapshot. Otherwise the baseline is **no skill**.
@@ -26,8 +26,9 @@ skill, about 1M tokens and 15–30 minutes. Then go ahead.
 
 ## Inputs
 
-- Test set: `skills/<skill>/evals/evals.json`
-- Answer key: `skills/<skill>/evals/api-ground-truth.md`
+- Skill: `plugins/yapily-agent-plugin/skills/<skill>/SKILL.md`
+- Test set: `evals/<skill>/evals.json`
+- Answer key: `evals/<skill>/api-ground-truth.md`
 - Workspace: `<skill>-workspace/` at the repo root (gitignored). Use the next unused `iteration-<N>/`.
   Lay it out as `iteration-<N>/eval-<id>-<name>/{with_skill,without_skill}/run-<k>/`, the structure
   skill-creator's `aggregate_benchmark` expects. Write `eval_metadata.json` for each eval.
@@ -37,8 +38,9 @@ skill, about 1M tokens and 15–30 minutes. Then go ahead.
 - Use model `sonnet` for every subagent. 
 - **Allow docs access:** WebSearch, WebFetch and the yapily-docs MCP tools. Never tell runs to work from
   memory.
-- **Never let executors read `skills/<skill>/evals/`.** It holds the assertions and the answer key.
-  - With-skill runs read `skills/<skill>/SKILL.md` and any files it references. Nothing else in the repo.
+- **Never let executors read `evals/`.** It holds the assertions and the answer key.
+  - With-skill runs read `plugins/yapily-agent-plugin/skills/<skill>/SKILL.md` and any files it
+    references. Nothing else in the repo.
   - Baseline runs read nothing in the repo.
   - Both write only to their own `outputs/` folder.
 - For negative test cases, those that shouldn't trigger the skill, give the with-skill run only the skill's

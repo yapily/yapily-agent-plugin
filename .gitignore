@@ -16,7 +16,7 @@ fabric.properties
 .eval-build/
 
 # skill-creator eval workspaces (generated runs, gradings, benchmarks, snapshots).
-# Test sets live in skills/<skill>/evals/ and are tracked.
+# Test sets live in evals/<skill>/ and are tracked.
 *-workspace/
 
 # Tools the Harness CI pipeline downloads into the workspace
