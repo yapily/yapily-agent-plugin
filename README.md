@@ -98,7 +98,7 @@ triggers outside the repo, so if you change a trigger file, update the trigger i
 
 | Check | What it catches |
 |-------|-----------------|
-| `claude plugin validate --strict` | Invalid Claude Code plugin or marketplace manifest |
+| `claude plugin validate --strict .` | Invalid Claude Code plugin or marketplace manifest |
 | `skills-ref validate` | Skills that break the [Agent Skills spec](https://agentskills.io/specification) |
 | `scripts/check_manifests.py` | Manifests that fail their schemas, or that drift out of sync (name, version, MCP URL) |
 | `scripts/check_evals.py` | Malformed eval sets, and eval sets with no matching skill |
