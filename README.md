@@ -1,15 +1,14 @@
 # Yapily Agent Plugin
 
+> [!IMPORTANT]
+> **To install and use the plugin, see the [plugin README](plugins/yapily-agent-plugin/README.md).**
+> This page is for contributors.
+
 Official Yapily plugin for AI coding assistants: Claude Code, Cursor and Codex. It gives your agent
 skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account data (AIS) and
 commercial variable recurring payments (cVRP), plus the Yapily Docs MCP server.
 
-> ⚠️ **Evaluation notice**: This project is in an evaluation phase. It isn't covered by standard support and
-> may change without notice. Features may be incomplete or missing. Use at your own risk.
-
-**To install and use the plugin, see the [plugin README](plugins/yapily-agent-plugin/README.md).**
-
-This page is for contributors. The plugin that ships to users is
+The plugin that ships to users is
 [`plugins/yapily-agent-plugin/`](plugins/yapily-agent-plugin/). Everything else in this repo (evals, CI checks,
 agent rules) stays here and doesn't ship.
 
