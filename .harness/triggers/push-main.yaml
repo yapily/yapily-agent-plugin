@@ -18,7 +18,7 @@ trigger:
         type: Push
         spec:
           connectorRef: account.Github
-          repoName: yapily-skills-plugin
+          repoName: yapily-agent-plugin
           autoAbortPreviousExecutions: true
           payloadConditions:
             - key: targetBranch

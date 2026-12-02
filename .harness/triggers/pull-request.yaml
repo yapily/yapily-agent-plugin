@@ -18,7 +18,7 @@ trigger:
         type: PullRequest
         spec:
           connectorRef: account.Github
-          repoName: yapily-skills-plugin
+          repoName: yapily-agent-plugin
           # Cancel the previous run when new commits land on the same PR.
           autoAbortPreviousExecutions: true
           payloadConditions: []

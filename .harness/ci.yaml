@@ -20,7 +20,7 @@ pipeline:
     ci:
       codebase:
         connectorRef: account.Github
-        repoName: yapily-skills-plugin
+        repoName: yapily-agent-plugin
         build: <+input>
         depth: 0 # full history, for gitleaks
   stages:
