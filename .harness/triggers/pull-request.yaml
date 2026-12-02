@@ -6,9 +6,10 @@ trigger:
   enabled: true
   description: Run CI on pull request open, reopen and new commits
   tags: {}
-  orgIdentifier: YOUR_ORG_ID
-  projectIdentifier: YOUR_PROJECT_ID
+  orgIdentifier: Engineering
+  projectIdentifier: Agdax
   pipelineIdentifier: yapily_agent_plugin_ci
+  pipelineBranchName: <+trigger.branch> # PR source branch, so pipeline edits are tested in the PR
   source:
     type: Webhook
     spec:
@@ -16,8 +17,8 @@ trigger:
       spec:
         type: PullRequest
         spec:
-          connectorRef: YOUR_GITHUB_CONNECTOR
-          repoName: yapily/yapily-skills-plugin
+          connectorRef: account.Github
+          repoName: yapily-skills-plugin
           # Cancel the previous run when new commits land on the same PR.
           autoAbortPreviousExecutions: true
           payloadConditions: []

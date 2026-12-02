@@ -6,9 +6,10 @@ trigger:
   enabled: true
   description: Run CI on every push to main
   tags: {}
-  orgIdentifier: YOUR_ORG_ID
-  projectIdentifier: YOUR_PROJECT_ID
+  orgIdentifier: Engineering
+  projectIdentifier: Agdax
   pipelineIdentifier: yapily_agent_plugin_ci
+  pipelineBranchName: main
   source:
     type: Webhook
     spec:
@@ -16,8 +17,8 @@ trigger:
       spec:
         type: Push
         spec:
-          connectorRef: YOUR_GITHUB_CONNECTOR
-          repoName: yapily/yapily-skills-plugin
+          connectorRef: account.Github
+          repoName: yapily-skills-plugin
           autoAbortPreviousExecutions: true
           payloadConditions:
             - key: targetBranch

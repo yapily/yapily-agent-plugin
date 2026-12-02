@@ -7,9 +7,10 @@ trigger:
   enabled: true
   description: Nightly run on main at 03:17 UTC
   tags: {}
-  orgIdentifier: YOUR_ORG_ID
-  projectIdentifier: YOUR_PROJECT_ID
+  orgIdentifier: Engineering
+  projectIdentifier: Agdax
   pipelineIdentifier: yapily_agent_plugin_ci
+  pipelineBranchName: main
   source:
     type: Scheduled
     spec:

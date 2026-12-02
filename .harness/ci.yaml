@@ -1,8 +1,8 @@
 # Harness CI pipeline. Replaces the GitHub Actions workflow this repo used before.
 #
-# Before importing, replace the placeholders:
-#   YOUR_PROJECT_ID, YOUR_ORG_ID  Harness project and org identifiers
-#   YOUR_GITHUB_CONNECTOR         a GitHub connector with read access to this repo
+# Runs in the Engineering org, Agdax project, and clones the repo through the account-level
+# Github connector. Harness imports this file from Git, so changes take effect once committed:
+# pull requests run the pipeline from their own branch, other triggers from main.
 #
 # Triggers (pull request, push to main, nightly) are in .harness/triggers/. Harness stores
 # triggers in Harness, not Git, so create them from those files in the UI or API.
@@ -13,14 +13,14 @@
 pipeline:
   name: yapily-agent-plugin CI
   identifier: yapily_agent_plugin_ci
-  projectIdentifier: YOUR_PROJECT_ID
-  orgIdentifier: YOUR_ORG_ID
+  projectIdentifier: Agdax
+  orgIdentifier: Engineering
   tags: {}
   properties:
     ci:
       codebase:
-        connectorRef: YOUR_GITHUB_CONNECTOR
-        repoName: yapily/yapily-skills-plugin
+        connectorRef: account.Github
+        repoName: yapily-skills-plugin
         build: <+input>
         depth: 0 # full history, for gitleaks
   stages:
