@@ -57,6 +57,9 @@ pipeline:
                             | tar -xJ -C .tools --strip-components=1
                           export PATH="$PWD/.tools/bin:$PATH"
                           npm install --global --prefix "$PWD/.tools" @anthropic-ai/claude-code --ignore-scripts
+                          # --ignore-scripts skips the postinstall that fetches Claude Code's
+                          # native binary, so run that one installer explicitly.
+                          node "$PWD/.tools/lib/node_modules/@anthropic-ai/claude-code/install.cjs"
                           curl -LsSf https://astral.sh/uv/0.13.1/install.sh \
                             | env UV_INSTALL_DIR="$PWD/.tools/bin" UV_NO_MODIFY_PATH=1 sh
                           node --version && claude --version && uv --version
@@ -159,7 +162,8 @@ pipeline:
                           LYCHEE_VERSION: 0.24.2
                         command: |-
                           set -euo pipefail
-                          curl -sSfL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz" \
+                          # The musl build is static; the gnu build needs a newer glibc than the image has.
+                          curl -sSfL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" \
                             | tar -xz
                           LYCHEE=$(find . -maxdepth 2 -name lychee -type f | head -1)
                           "$LYCHEE" --config lychee.toml --no-progress README.md \
