@@ -26,7 +26,7 @@ pipeline:
   stages:
     - parallel:
         - stage:
-            name: Validate plugin, skills and evals
+            name: Validate plugin skills and evals
             identifier: validate
             type: CI
             spec:
@@ -63,7 +63,7 @@ pipeline:
 
                   - step:
                       type: Run
-                      name: Claude Code plugin and marketplace (strict)
+                      name: Claude Code plugin and marketplace
                       identifier: claude_validate
                       timeout: 5m
                       spec:
@@ -141,7 +141,7 @@ pipeline:
                 steps:
                   - step:
                       type: Run
-                      name: Skill endpoints exist in Yapily's OpenAPI spec
+                      name: Skill endpoints exist in the Yapily OpenAPI spec
                       identifier: check_api_endpoints
                       timeout: 5m
                       spec:
