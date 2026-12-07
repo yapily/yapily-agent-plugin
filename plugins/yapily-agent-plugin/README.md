@@ -1,6 +1,6 @@
 # Yapily Agent Plugin
 
-Official Yapily plugin for AI coding assistants: Claude Code, Cursor and Codex. It gives your agent
+Official Yapily plugin for AI coding assistants. It gives your agent
 skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account data (AIS) and
 commercial variable recurring payments (cVRP). It also connects your agent to the Yapily Docs MCP server,
 so the agent can check the live API reference while it works.
@@ -53,21 +53,11 @@ Add the Yapily marketplace and install the plugin:
 You get all three skills and the Yapily Docs MCP server. Check what loaded with
 `claude plugin details yapily-agent-plugin`.
 
-### Cursor, Codex and other agents
-
-Install the skills with [`npx skills`](https://github.com/vercel-labs/skills#supported-agents):
-
-```bash
-npx skills add yapily/yapily-agent-plugin -a claude-code -a cursor -a codex
-```
-
-Add `--skill <name>` to install one skill, or `-g` to install for every project.
-`npx skills` installs the skills only. Add the [Yapily Docs MCP server](#yapily-docs-mcp-server) separately.
-
 ### Manual installation
 
 Copy the folders under [`skills/`](skills/) into your agent's skills directory. For example, use
-`~/.claude/skills/` for Claude Code, or `.agents/skills/` in your project for Cursor and Codex.
+`~/.claude/skills/` for Claude Code. This installs the skills only. Add the
+[Yapily Docs MCP server](#yapily-docs-mcp-server) separately.
 
 ## Skills
 
