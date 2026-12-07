@@ -1,12 +1,13 @@
 ---
 name: yapily-cvrp-hosted
-description: "Use when building an integration for commercial variable recurring payments
+description: "Use when building an integration for UK commercial variable recurring payments
   (cVRP) with Yapily Hosted Pages — the pre-built flow for bank selection, consent
   and authorisation — so a payer authorises once and a business can then collect repeat
   payments without re-authorising each one. Covers creating the VRP consent, sending the
   payer to authorise, executing payments against an active consent, and handling consent
-  status and revocation. Not for one-off single payments, and not for Yapily's Direct
-  API, where you build your own bank-selection and consent UI."
+  status and revocation. cVRP is UK-only: domestic GBP payments from personal current
+  accounts, for the use cases the UKPI scheme allows. Not for one-off single payments,
+  and not for Yapily's Direct API, where you build your own bank-selection and consent UI."
 metadata:
   version: "1.0.0"
 ---
@@ -34,16 +35,53 @@ cVRP in Yapily has two phases:
 **cVRP is Private Beta** — access is arranged through your Customer Success Manager.
 There is no official Yapily SDK or npm package; call the REST API directly.
 
+## Who can use cVRP
+
+cVRP is **UK-only**. It runs under the UK Payments Initiative (UKPI) Multi-Lateral Agreement
+(MLA), and every mandate must meet all of these:
+
+- Payments are domestic to the UK and in **GBP**. No other countries or currencies.
+- The payer pays from a **personal current account**. Business accounts are excluded.
+- The use case is one of the MLA's **in-scope use cases**. Wave 1 covers:
+  - **Utilities and telecoms:** electricity and gas (Ofgem-licensed), water (Ofwat-licensed),
+    broadband, landline and mobile (Ofcom-licensed)
+  - **Rail:** National Rail tickets and season passes
+  - **Regulated financial services:** mortgage repayments to an FCA-regulated lender, pension
+    contributions to a master trust, payments into FSCS-protected products such as savings
+    accounts, ISAs and investment accounts
+  - **E-money:** topping up an account with an FCA-authorised e-money institution
+  - **Charities:** donations to registered charities through a charity platform provider
+- Mandate limits (maximum per payment, frequency and periodic limit) are proportionate to what
+  the payer would reasonably expect to pay for that service.
+
+Using cVRP for anything else breaches the MLA. Check the request against these rules before
+writing code:
+
+- **Clearly out of scope** (outside the UK, not GBP, a business account, or a use case not on the
+  list): **don't build the cVRP integration**. Tell the user cVRP isn't available for their case
+  and suggest they contact Yapily.
+- **Unclear** (for example, a subscription that might fall under a listed category, or a payee
+  whose licence you don't know): say what's unclear and ask the user before writing code.
+- **Clearly in scope:** build it, and tell the user to confirm the use case with Yapily if they
+  haven't already. Yapily's docs ask integrators to do this before building, and Yapily has to
+  enable cVRP and set up the mandate templates anyway.
+
+The list of use cases will grow; check the
+[current scope](https://docs.yapily.com/payments/vrps/additional-information.md#scope).
+
 ## When to use this skill
 
-- Subscriptions, usage-based billing, account top-ups, or any repeat collection where the
-  payer authorises once
+- Repeat collections from UK payers for an in-scope use case (see
+  [Who can use cVRP](#who-can-use-cvrp)), such as energy or broadband bills, rail season tickets,
+  mortgage repayments or e-money top-ups
 - Setting up a cVRP mandate through the hosted flow
 - Executing or retrying a payment against an existing mandate
 - Diagnosing a mandate that will not authorise, or payments rejected against a live one
 
 ## When NOT to use this skill
 
+- **Businesses or payers outside the UK, non-GBP payments, business accounts, or use cases
+  outside the MLA** — cVRP isn't available. See [Who can use cVRP](#who-can-use-cvrp).
 - **One-off payments** — use the single-payments Hosted Pages skill.
 - **Bulk payments**
 - **Sweeping VRP** — moving money between accounts the *same person* owns. Different
@@ -180,6 +218,10 @@ The body is `{ "paymentAmount": { "amount": 9.99, "currency": "GBP" } }` with th
 header. The boolean is nested: `data.fundsAvailable.fundsAvailable` (with
 `data.fundsAvailable.fundsAvailableAt`).
 
+Call it before each charge. The [VRP getting-started guide](https://docs.yapily.com/payments/vrps/get-started.md)
+calls this step optional but recommended: it gives you a clear "insufficient funds" answer instead of a
+vague rejection from the payment call. 
+
 ### 4. Execute a payment
 
 a.
@@ -210,7 +252,7 @@ Content-Type: application/json
 - Store the response's `data.id` as the payment id. Webhooks correlate on it.
 - `data.status` is a PaymentStatus. `PENDING` and `COMPLETED_SETTLEMENT_IN_PROCESS` mean in flight.
   Only `COMPLETED` (or the completed webhook) is final. `FAILED` and `DECLINED` are failures.
-- You can execute any number of payments within the limits. Confirm funds before each one.
+- You can execute any number of payments within the limits. Confirm funds before each one (see step 3).
 
 ### 5. Use webhook notifications to get notified once a payment is processed
 
@@ -310,6 +352,8 @@ configured, reject events rather than accepting them unverified.
 
 ## Verification checklist
 
+- [ ] The use case is eligible: UK business and payer, GBP, personal current account, and in
+  scope under the UKPI MLA
 - [ ] Application ID and Secret from env, HTTP Basic, no literals in code
 - [ ] [POST /hosted/vrp-requests/commercial](https://docs.yapily.com/api-reference/hosted-vrp-pages/create-hosted-commercial-vrp-request.md) includes `applicationUserId`, `controlParameters` (`maxAmountPerPayment`, `periodicLimit.frequency` + `totalMaxAmount`) and all five `riskDetails` fields
 - [ ] Payer redirected to `data.hostedUrl`; `redirectUrl` only ever sent in the body
@@ -320,7 +364,7 @@ configured, reject events rather than accepting them unverified.
 - [ ] Execution sends `consent` header plus `paymentIdempotencyId`,
   `psuAuthenticationMethod`, `psuInteractionType`
 - [ ] `COMPLETED_SETTLEMENT_IN_PROCESS` treated as in-flight, not success
-- [ ] Funds check reads `data.fundsAvailable.fundsAvailable`
+- [ ] (Optional, recommended) Funds confirmed before each charge, reading `data.fundsAvailable.fundsAvailable` 
 - [ ] Scheduled charges use `psuInteractionType: PSU_NOT_PRESENT`; `paymentIdempotencyId` ≤35 chars, stable per charge
 - [ ] Webhooks registered with `commercial_vrp.*` categories and `callbackUrl.main.url` (an object, not a string)
 - [ ] Webhook secret persisted from the registration response
@@ -331,6 +375,7 @@ configured, reject events rather than accepting them unverified.
 
 - Navigation: https://docs.yapily.com/llms.txt
 - VRP getting started: https://docs.yapily.com/payments/vrps/get-started.md
+- cVRP scope and in-scope use cases: https://docs.yapily.com/payments/vrps/additional-information.md#scope
 - Webhooks getting started: https://docs.yapily.com/tools-and-services/webhooks/get-started.md
 - Payment status: https://docs.yapily.com/payments/payment-resources/payment-status.md
 - Errors: https://docs.yapily.com/resources/errors.md

@@ -77,7 +77,7 @@ Your agent picks the right skill automatically from what you ask. You don't need
 |-------|------------|----------------|
 | [`yapily-single-payments-hosted`](skills/yapily-single-payments-hosted/SKILL.md) | One-off pay-by-bank payments: creating the payment request, redirecting the payer, payment status and phases, webhooks. | "Add Yapily pay-by-bank checkout to my app using Hosted Pages" |
 | [`yapily-data-hosted`](skills/yapily-data-hosted/SKILL.md) | Reading accounts, balances and transactions (AIS): consent requests, the consent token, consent health, reconfirmation and revocation. | "Connect a user's bank with Yapily and fetch their balances and transactions" |
-| [`yapily-cvrp-hosted`](skills/yapily-cvrp-hosted/SKILL.md) | Commercial VRP mandates: setting limits, executing repeat payments, funds checks, dormancy and revocation. | "Set up a Yapily commercial VRP mandate and charge customers monthly" |
+| [`yapily-cvrp-hosted`](skills/yapily-cvrp-hosted/SKILL.md) | Commercial VRP mandates: setting limits, executing repeat payments, funds checks, dormancy and revocation. UK only, for the use cases the UKPI scheme allows. | "Set up a Yapily commercial VRP mandate and charge customers monthly" |
 
 These skills cover **Hosted Pages** only. Each skill says what it doesn't cover:
 
