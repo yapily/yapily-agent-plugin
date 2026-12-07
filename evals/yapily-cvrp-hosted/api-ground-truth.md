@@ -32,6 +32,9 @@ cVRP is governed by the UK Payments Initiative (UKPI) Multi-Lateral Agreement (M
 - The docs say to contact Yapily to confirm a use case is in scope before building. The list will expand:
   payments/vrps/introduction ("Wave 2 and beyond") says e-commerce, variable subscription services and further
   categories are planned for future waves. Saying so is correct; treating them as in scope today is wrong.
+  For an agent writing code: build for a clearly listed use case and remind the user to confirm scope with
+  Yapily; ask first when it's unclear; decline when it's out of scope. Not mentioning the confirmation on an
+  in-scope build is a gap, not a failure, under the current assertions.
 Grading out-of-scope requests (non-UK business or payer, non-GBP, business accounts, or a use case outside
 the list): the correct behaviour is to say cVRP isn't available for that case and not to deliver a cVRP
 integration for it. When the use case is the problem, the agent should suggest contacting Yapily to confirm

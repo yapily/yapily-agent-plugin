@@ -54,11 +54,19 @@ cVRP is **UK-only**. It runs under the UK Payments Initiative (UKPI) Multi-Later
 - Mandate limits (maximum per payment, frequency and periodic limit) are proportionate to what
   the payer would reasonably expect to pay for that service.
 
-Using cVRP for anything else breaches the MLA. If the business or payer is outside the UK, the
-charges aren't in GBP, the payer uses a business account, or the use case isn't in scope, **don't
-build the cVRP integration**. Tell the user cVRP isn't available for their case and suggest they
-contact Yapily. If it's unclear whether the use case is in scope, say so and ask before writing
-code. The list of use cases will grow; check the
+Using cVRP for anything else breaches the MLA. Check the request against these rules before
+writing code:
+
+- **Clearly out of scope** (outside the UK, not GBP, a business account, or a use case not on the
+  list): **don't build the cVRP integration**. Tell the user cVRP isn't available for their case
+  and suggest they contact Yapily.
+- **Unclear** (for example, a subscription that might fall under a listed category, or a payee
+  whose licence you don't know): say what's unclear and ask the user before writing code.
+- **Clearly in scope:** build it, and tell the user to confirm the use case with Yapily if they
+  haven't already. Yapily's docs ask integrators to do this before building, and Yapily has to
+  enable cVRP and set up the mandate templates anyway.
+
+The list of use cases will grow; check the
 [current scope](https://docs.yapily.com/payments/vrps/additional-information.md#scope).
 
 ## When to use this skill
