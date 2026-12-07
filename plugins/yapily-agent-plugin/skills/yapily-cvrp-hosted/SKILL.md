@@ -356,7 +356,7 @@ configured, reject events rather than accepting them unverified.
 - [ ] Execution sends `consent` header plus `paymentIdempotencyId`,
   `psuAuthenticationMethod`, `psuInteractionType`
 - [ ] `COMPLETED_SETTLEMENT_IN_PROCESS` treated as in-flight, not success
-- [ ] Funds confirmed before each charge, reading `data.fundsAvailable.fundsAvailable`
+- [ ] (Optional, recommended) Funds confirmed before each charge, reading `data.fundsAvailable.fundsAvailable` 
 - [ ] Scheduled charges use `psuInteractionType: PSU_NOT_PRESENT`; `paymentIdempotencyId` ≤35 chars, stable per charge
 - [ ] Webhooks registered with `commercial_vrp.*` categories and `callbackUrl.main.url` (an object, not a string)
 - [ ] Webhook secret persisted from the registration response
