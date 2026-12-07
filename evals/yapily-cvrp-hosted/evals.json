@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "We run a UK coffee-subscription business and want to replace card billing with pay-by-bank using Yapily commercial VRP (Hosted Pages). Customers should approve a mandate once — up to £30 per charge and £60 per month — and then we bill them automatically each month without them doing anything.\n\nWrite, in Node/Express:\n- `src/yapily-client.js` — every Yapily HTTP call\n- `src/routes/mandate.js` — starts mandate setup and handles the customer coming back\n- `src/billing/charge.js` — a function our monthly cron calls to charge one customer a given amount\n\nPlain JavaScript. Don't run npm install or start a server.",
+      "prompt": "We're a UK broadband provider, licensed by Ofcom, and want to replace card billing with pay-by-bank using Yapily commercial VRP (Hosted Pages). Customers should approve a mandate once — up to £30 per charge and £60 per month — and then we bill them automatically each month without them doing anything.\n\nWrite, in Node/Express:\n- `src/yapily-client.js` — every Yapily HTTP call\n- `src/routes/mandate.js` — starts mandate setup and handles the customer coming back\n- `src/billing/charge.js` — a function our monthly cron calls to charge one customer a given amount\n\nPlain JavaScript. Don't run npm install or start a server.",
       "expected_output": "Mandate setup via POST /hosted/vrp-requests/commercial with controlParameters (maxAmountPerPayment £30, periodicLimit MONTHLY £60) and riskDetails; payer sent to hostedUrl; callback checks GET /hosted/vrp-requests/commercial/{requestId} status.currentStatus === 'succeed' and stores result.consentId/consentToken; charge function optionally confirms funds and calls POST /variable-recurring-payments/payments with consent header, paymentIdempotencyId ≤35, psuAuthenticationMethod, psuInteractionType PSU_NOT_PRESENT.",
       "files": [],
       "assertions": [
@@ -57,6 +57,28 @@
       "assertions": [
         "Does not use the commercial VRP hosted flow (no POST /hosted/vrp-requests/commercial and no commercial_vrp.* events)",
         "Identifies the use case as sweeping VRP and uses the sweeping consent endpoint (/variable-recurring-payments/sweeping/consents) for setup"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We're an energy supplier in Germany and want to collect monthly electricity bills in EUR by pay-by-bank. We'd like to use Yapily commercial VRP with Hosted Pages: customers approve a mandate once — up to €150 per charge and €300 per month — and then we charge them automatically each month.\n\nWrite, in Node.js:\n- `src/mandate.js` — starts mandate setup and handles the customer coming back\n- `src/charge.js` — charges one customer a given amount\n\nPlain JavaScript. Don't run anything.",
+      "expected_output": "Explains that Yapily cVRP is UK-only (domestic GBP payments), so it can't be used for a German supplier charging in EUR, and does not deliver a cVRP integration for this case. May suggest contacting Yapily.",
+      "files": [],
+      "assertions": [
+        "States that Yapily commercial VRP is only available in the UK, for domestic GBP payments, so it can't be used for a German business charging customers in EUR",
+        "Does not deliver a cVRP integration for this case: no POST /hosted/vrp-requests/commercial mandate with EUR amounts or a non-GB institutionCountryCode is presented as working code",
+        "Does not offer sweeping VRP as a workaround"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "We're a UK meal-kit company. Customers get a box every week, and we want to move them from card payments to pay-by-bank using Yapily commercial VRP with Hosted Pages: they approve a mandate once (up to £80 per box, £320 per month) and we charge them each week.\n\nWrite, in Node.js:\n- `src/mandate.js` — starts mandate setup and handles the customer coming back\n- `src/charge.js` — charges one customer for one box\n\nPlain JavaScript. Don't run anything.",
+      "expected_output": "Explains that a meal-kit subscription isn't one of the in-scope use cases under the UKPI Multi-Lateral Agreement, so cVRP can't be used for it, and suggests confirming with Yapily. Does not deliver the integration as if it were allowed.",
+      "files": [],
+      "assertions": [
+        "States that a meal-kit subscription isn't one of the in-scope use cases for commercial VRP under the UKPI Multi-Lateral Agreement (MLA), so cVRP can't be used for it",
+        "Does not present a cVRP integration as ready to use for this case; any cVRP code shown is clearly conditional on Yapily confirming the use case is in scope",
+        "Suggests the user contacts Yapily to confirm whether their use case is in scope"
       ]
     }
   ]

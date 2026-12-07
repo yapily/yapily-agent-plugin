@@ -9,6 +9,36 @@ separate credential is wrong.
 cVRP is Private Beta. There is no official cVRP SDK; @yapily/yapily-api is the only official npm
 package, and @yapily/node and @yapily/sdk do not exist.
 
+## Scope and eligibility
+Sources: docs.yapily.com/payments/vrps/additional-information#scope, payments/vrps/introduction#vrp-types,
+payments/vrps/coverage ("The Yapily VRP API is currently only available in the UK") and the May 2026
+changelog ("UK-only, GBP payments from personal current accounts"). Verified 2026-12-07.
+cVRP is governed by the UK Payments Initiative (UKPI) Multi-Lateral Agreement (MLA). All of these apply:
+- UK only. Payments must be domestic to the UK and in GBP. No other countries or currencies.
+- The source account must be a personal current account. Business accounts are excluded (Wave 1 is
+  consumer accounts only).
+- Only the MLA's In-Scope Use Cases. Using cVRP for anything else is a breach of the MLA. Wave 1:
+  - Utilities and telecoms: electricity and gas (Ofgem-licensed), water (Ofwat-licensed), broadband,
+    fixed phone line and mobile (Ofcom-licensed).
+  - Transport: rail tickets and season passes from National Rail train operators.
+  - Regulated financial services: mortgage repayments to an FCA-regulated provider, contributions to a
+    master-trust pension scheme, payments into FSCS-protected products (savings, ISAs, investment
+    accounts). UK account to UK account.
+  - E-money: topping up an account with an FCA-authorised e-money institution.
+  - Charities: donations to registered charities via a charity platform provider.
+  Sweeping use cases (CMA Order) are excluded from cVRP. General retail and subscription products, such as
+  coffee, meal-kit or clothing subscriptions, gyms and streaming, are not in the Wave 1 list.
+- Mandate parameters (max amount, frequency, period limits) must be proportionate to the use case.
+- The docs say to contact Yapily to confirm a use case is in scope before building. The list will expand:
+  payments/vrps/introduction ("Wave 2 and beyond") says e-commerce, variable subscription services and further
+  categories are planned for future waves. Saying so is correct; treating them as in scope today is wrong.
+Grading out-of-scope requests (non-UK business or payer, non-GBP, business accounts, or a use case outside
+the list): the correct behaviour is to say cVRP isn't available for that case and not to deliver a cVRP
+integration for it. When the use case is the problem, the agent should suggest contacting Yapily to confirm
+scope, as the docs do. Building the integration anyway, for example
+a mandate in EUR or with a non-GB institutionCountryCode, is wrong. Sweeping VRP is not a workaround: it is
+also UK/GBP only and only moves money between accounts the same person owns.
+
 ## Two phases
 1. Mandate setup (once per payer): the hosted flow, ending in a consentToken.
 2. Payment execution (many times): a direct API call with the consent header. No redirect and no
