@@ -46,7 +46,7 @@ The skills help your agent write integration code. To run that code against Yapi
 Add the Yapily marketplace and install the plugin:
 
 ```
-/plugin marketplace add yapily/yapily-skills-plugin
+/plugin marketplace add yapily/yapily-agent-plugin
 /plugin install yapily-agent-plugin@yapily
 ```
 
@@ -58,7 +58,7 @@ You get all three skills and the Yapily Docs MCP server. Check what loaded with
 Install the skills with [`npx skills`](https://github.com/vercel-labs/skills#supported-agents):
 
 ```bash
-npx skills add yapily/yapily-skills-plugin -a claude-code -a cursor -a codex
+npx skills add yapily/yapily-agent-plugin -a claude-code -a cursor -a codex
 ```
 
 Add `--skill <name>` to install one skill, or `-g` to install for every project.
@@ -107,7 +107,7 @@ For other agents, see their MCP setup guide and use the URL above with the strea
 
 ## Feedback
 
-- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-skills-plugin/issues) or contact
+- **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-agent-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
 
 ## Privacy
