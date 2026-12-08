@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Validate the plugin's manifests and keep them in sync.
 
-The plugin lives in plugins/yapily-agent-plugin/. The marketplace manifest and a contributor copy
-of .mcp.json stay at the repo root.
+The plugin lives in plugins/yapily-agent-plugin/. The marketplace manifest stays at the repo root.
 
 Checks:
-- plugin.json and mcp.json validate against the Agent Plugins 1.0.0 schemas.
+- plugin.json validates against the Agent Plugins 1.0.0 schema.
 - name, version, description and license match across plugin.json, .claude-plugin/plugin.json
   and the .claude-plugin/marketplace.json entry, whose source points at the plugin folder.
-- .mcp.json (Claude Code) and mcp.json (Agent Plugins) declare the same servers and URLs.
-- The root .mcp.json matches the plugin's .mcp.json.
+- The plugin ships no MCP server config (.mcp.json or mcp.json). The Yapily Docs MCP server was
+  removed from the plugin in ADA-139.
 
 Requires: jsonschema (run with `uv run --with jsonschema scripts/check_manifests.py`).
 Use --offline to skip the schema download and run only the sync checks (no jsonschema needed).
@@ -28,7 +27,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = "plugins/yapily-agent-plugin"
 SCHEMAS = {
     f"{PLUGIN}/plugin.json": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-    f"{PLUGIN}/mcp.json": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
 }
 SYNCED_FIELDS = ("name", "version", "description", "license")
 
@@ -86,22 +84,10 @@ for entry in entries:
             f".claude-plugin/marketplace.json: entry {name!r} source should be './{PLUGIN}', got {entry.get('source')!r}"
         )
 
-# 3. The two MCP configs declare the same servers
-claude_mcp = (load(f"{PLUGIN}/.mcp.json") or {}).get("mcpServers", {})
-portable_mcp = (load(f"{PLUGIN}/mcp.json") or {}).get("mcpServers", {})
-if set(claude_mcp) != set(portable_mcp):
-    errors.append(
-        f"MCP server names differ in {PLUGIN}: .mcp.json={sorted(claude_mcp)} vs mcp.json={sorted(portable_mcp)}"
-    )
-for server in set(claude_mcp) & set(portable_mcp):
-    a, b = claude_mcp[server].get("url"), portable_mcp[server].get("url")
-    if a != b:
-        errors.append(f"MCP server '{server}' URL differs in {PLUGIN}: .mcp.json={a!r} vs mcp.json={b!r}")
-
-# 4. The root .mcp.json (for contributors running evals) matches the plugin's
-contributor_mcp = (load(".mcp.json") or {}).get("mcpServers", {})
-if contributor_mcp != claude_mcp:
-    errors.append(f".mcp.json differs from {PLUGIN}/.mcp.json; keep the root copy identical")
+# 3. The plugin ships no MCP server config
+for rel in (f"{PLUGIN}/.mcp.json", f"{PLUGIN}/mcp.json"):
+    if (ROOT / rel).exists():
+        errors.append(f"{rel}: the plugin doesn't ship an MCP server config (removed in ADA-139); delete it")
 
 if errors:
     print("Manifest checks failed:")
@@ -109,4 +95,4 @@ if errors:
         print(f"  - {e}")
     sys.exit(1)
 scope = "sync only, schemas skipped" if args.offline else "schemas and sync"
-print(f"Manifest checks passed ({name}, {len(claude_mcp)} MCP server(s); {scope}).")
+print(f"Manifest checks passed ({name}; {scope}).")

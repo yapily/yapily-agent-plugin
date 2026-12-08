@@ -2,8 +2,7 @@
 
 Official Yapily plugin for AI coding assistants. It gives your agent
 skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account data (AIS) and
-commercial variable recurring payments (cVRP). It also connects your agent to the Yapily Docs MCP server,
-so the agent can check the live API reference while it works.
+commercial variable recurring payments (cVRP).
 
 > ⚠️ **Evaluation notice**: This project is in an evaluation phase. It isn't covered by standard support and
 > may change without notice. Features may be incomplete or missing. Use at your own risk.
@@ -14,17 +13,14 @@ so the agent can check the live API reference while it works.
 - [Before you start](#before-you-start)
 - [Installation](#installation)
 - [Skills](#skills)
-- [Yapily Docs MCP server](#yapily-docs-mcp-server)
 - [Feedback](#feedback)
 - [Privacy](#privacy)
 - [License](#license)
 
 ## What's included
 
-| Component                | What it does                                                                                     |
-|--------------------------|--------------------------------------------------------------------------------------------------|
-| **3 skills**             | Step-by-step guidance, verified request bodies and known pitfalls for each Hosted Pages product. |
-| **Yapily Docs MCP server** | Live search over Yapily's documentation and OpenAPI spec.                                      |
+Three skills, one for each Hosted Pages product. Each gives your agent step-by-step guidance, verified request
+bodies and known pitfalls. See [Skills](#skills) for what each one covers.
 
 ## Before you start
 
@@ -50,14 +46,12 @@ Add the Yapily marketplace and install the plugin:
 /plugin install yapily-agent-plugin@yapily
 ```
 
-You get all three skills and the Yapily Docs MCP server. Check what loaded with
-`claude plugin details yapily-agent-plugin`.
+You get all three skills. Check what loaded with `claude plugin details yapily-agent-plugin`.
 
 ### Manual installation
 
 Copy the folders under [`skills/`](skills/) into your agent's skills directory. For example, use
-`~/.claude/skills/` for Claude Code. This installs the skills only. Add the
-[Yapily Docs MCP server](#yapily-docs-mcp-server) separately.
+`~/.claude/skills/` for Claude Code.
 
 ## Skills
 
@@ -75,25 +69,6 @@ These skills cover **Hosted Pages** only. Each skill says what it doesn't cover:
 - sweeping VRP
 - bulk, scheduled and periodic payments
 - card payments
-
-## Yapily Docs MCP server
-
-The [Yapily Docs MCP server](https://docs.yapily.com/resources/ai-agents#connect-over-mcp) gives your agent
-search over Yapily's documentation and API description. It runs at `https://docs.yapily.com/mcp`.
-
-The Claude Code plugin adds it automatically. To add it on its own in Claude Code:
-
-```bash
-claude mcp add --transport http yapily-docs https://docs.yapily.com/mcp
-```
-
-For other agents, see their MCP setup guide and use the URL above with the streamable HTTP transport.
-
-| Tool | What it does |
-|------|--------------|
-| `search_yapily_api_documentation` | Searches the docs for guides, API references and code examples. |
-| `query_docs_filesystem_yapily_api_documentation` | Runs read-only shell queries (`rg`, `cat`, `jq`) over the docs pages and OpenAPI specs, for exact keyword matches. |
-| `submit_feedback` | Reports an incorrect, outdated or broken docs page to the Yapily docs team. |
 
 ## Feedback
 

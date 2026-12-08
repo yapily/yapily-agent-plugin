@@ -1,8 +1,6 @@
 # Link checker config for lychee (https://lychee.cli.rs). Used by .harness/ci.yaml and scripts/check-all.sh.
 
-# The MCP server endpoint only answers MCP clients; plain GETs return 405 by design.
 exclude = [
-  "^https://docs\\.yapily\\.com/mcp/?$",
   # Example URLs used in SKILL.md request bodies.
   "^https://(merchant|app)\\.example\\.com",
   "^https://api\\.yapily\\.com",
