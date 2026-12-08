@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "yapily-agent-plugin",
   "version": "1.0.0",
-  "description": "Official Yapily plugin for AI coding assistants (Claude Code, Cursor, Codex) — skills for building pay-by-bank, data and cVRP integrations.",
+  "description": "Official Yapily plugin for AI coding assistants — skills for building pay-by-bank, data and cVRP integrations.",
   "author": {
     "name": "Yapily",
     "url": "https://www.yapily.com"
