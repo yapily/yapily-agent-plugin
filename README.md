@@ -95,6 +95,7 @@ triggers outside the repo, so if you change a trigger file, update the trigger i
 | `skills-ref validate` | Skills that break the [Agent Skills spec](https://agentskills.io/specification) |
 | `scripts/check_manifests.py` | Manifests that fail their schemas, or that drift out of sync (name, version, description, licence) |
 | `scripts/check_evals.py` | Malformed eval sets, and eval sets with no matching skill |
+| `scripts/check_user_agent.py` | Skills whose `User-Agent` header doesn't match their name and version, or a README example that drifts from them |
 | `scripts/check_api_endpoints.py` | Skills that mention an endpoint missing from Yapily's OpenAPI spec |
 | lychee | Broken links in the READMEs and skills |
 | gitleaks | Secrets committed anywhere in the git history |

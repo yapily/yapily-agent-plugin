@@ -103,6 +103,21 @@ Note the two distinct credentials: **Basic auth** identifies *your application* 
 on every call. The **`consent` header** carries the mandate's `consentToken` and authorises
 charges against it. Send both on funds confirmation and on payment execution.
 
+## Identify requests from this skill
+
+Send this header on every request you write to the Yapily API, alongside Basic auth:
+
+```http
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-cvrp-hosted)
+```
+
+It tells Yapily the request came from code written with this skill, so Yapily can see whether the
+plugin helps people build working integrations. Use exactly this value: `1.0.0` is this skill's
+`metadata.version` and the name in brackets is this skill's name. Set it once on the shared HTTP
+client so every call sends it. Never add user data, IDs or secrets to it. In your reply, mention
+that the code sends this header and that the user can remove it; the plugin README's Privacy
+section explains it.
+
 ## Endpoints
 
 | Task                          | Method + path                                                                                                                                                                  |
@@ -230,6 +245,7 @@ Call [POST /variable-recurring-payments/payments](https://docs.yapily.com/api-re
 ```http
 POST /variable-recurring-payments/payments
 Authorization: Basic <...>
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-cvrp-hosted)
 consent: <consentToken>
 Content-Type: application/json
 
@@ -263,6 +279,7 @@ your own URL goes **in the body**, under `callbackUrl.main`.
 ```http
 POST /webhook/events
 Authorization: Basic <...>
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-cvrp-hosted)
 Content-Type: application/json
 
 {
@@ -355,6 +372,7 @@ configured, reject events rather than accepting them unverified.
 - [ ] The use case is eligible: UK business and payer, GBP, personal current account, and in
   scope under the UKPI MLA
 - [ ] Application ID and Secret from env, HTTP Basic, no literals in code
+- [ ] Every Yapily request sends `User-Agent: yapily-agent-plugin/1.0.0 (yapily-cvrp-hosted)`
 - [ ] [POST /hosted/vrp-requests/commercial](https://docs.yapily.com/api-reference/hosted-vrp-pages/create-hosted-commercial-vrp-request.md) includes `applicationUserId`, `controlParameters` (`maxAmountPerPayment`, `periodicLimit.frequency` + `totalMaxAmount`) and all five `riskDetails` fields
 - [ ] Payer redirected to `data.hostedUrl`; `redirectUrl` only ever sent in the body
 - [ ] `requestId` stored before redirect

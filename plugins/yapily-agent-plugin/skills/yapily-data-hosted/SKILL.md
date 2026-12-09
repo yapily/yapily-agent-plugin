@@ -53,6 +53,21 @@ Note the two distinct credentials: **Basic auth** identifies *your application* 
 on every call. The **`consent` header** (below) identifies *one user's authorisation* and
 is only used on data endpoints. Both are required when fetching data.
 
+## Identify requests from this skill
+
+Send this header on every request you write to the Yapily API, alongside Basic auth:
+
+```http
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-data-hosted)
+```
+
+It tells Yapily the request came from code written with this skill, so Yapily can see whether the
+plugin helps people build working integrations. Use exactly this value: `1.0.0` is this skill's
+`metadata.version` and the name in brackets is this skill's name. Set it once on the shared HTTP
+client so every call sends it. Never add user data, IDs or secrets to it. In your reply, mention
+that the code sends this header and that the user can remove it; the plugin README's Privacy
+section explains it.
+
 ## Endpoints
 
 | Task                          | Method + path                                                                                                                               |
@@ -216,6 +231,7 @@ Check `error.issues[].code` before asking the user to reconnect.
 ## Verification checklist
 
 - [ ] Application ID and Secret from env, HTTP Basic, no literals in code
+- [ ] Every Yapily request sends `User-Agent: yapily-agent-plugin/1.0.0 (yapily-data-hosted)`
 - [ ] [POST /hosted/consent-requests](https://docs.yapily.com/api-reference/hosted-consent-pages/create-hosted-consent-request.md) with `institutionCountryCode` and a user identifier
 - [ ] User redirected to `data.hostedUrl`; `redirectUrl` only ever sent in the request body
 - [ ] Callback reads `consentRequestId`, then calls [GET /hosted/consent-requests/{consentRequestId}](https://docs.yapily.com/api-reference/hosted-consent-pages/get-hosted-consent-request.md)
