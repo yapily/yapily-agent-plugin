@@ -1,6 +1,6 @@
 # Yapily Agent Plugin
 
-Official Yapily plugin for AI coding assistants. It gives your agent
+Yapily's plugin for AI coding assistants. It gives your agent
 skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account data (AIS) and
 commercial variable recurring payments (cVRP).
 
@@ -21,7 +21,7 @@ commercial variable recurring payments (cVRP).
 
 ## What's included
 
-Three skills, one for each Hosted Pages product. Each gives your agent step-by-step guidance, verified request
+Three skills, one for each Hosted Pages product. Each gives your agent step-by-step guidance, example request
 bodies and known pitfalls. See [Skills](#skills) for what each one covers.
 
 ## Before you start

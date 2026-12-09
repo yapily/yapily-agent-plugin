@@ -1,6 +1,6 @@
 {
   "name": "yapily-agent-plugin",
-  "description": "Official Yapily plugin for AI coding assistants — skills for building pay-by-bank, data and cVRP integrations.",
+  "description": "Yapily plugin for AI coding assistants — skills for building pay-by-bank, data and cVRP integrations.",
   "version": "1.0.0",
   "author": {
     "name": "Yapily",

@@ -4,7 +4,7 @@
 > **To install and use the plugin, see the [plugin README](plugins/yapily-agent-plugin/README.md).**
 > This page is for contributors.
 
-Official Yapily plugin for AI coding assistants, in [Beta](https://docs.yapily.com/getting-started/glossary#beta).
+Yapily's plugin for AI coding assistants, in [Beta](https://docs.yapily.com/getting-started/glossary#beta).
 It gives your agent skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account
 data (AIS) and commercial variable recurring payments (cVRP).
 
