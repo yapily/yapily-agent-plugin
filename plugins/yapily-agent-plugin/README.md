@@ -4,8 +4,10 @@ Official Yapily plugin for AI coding assistants. It gives your agent
 skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account data (AIS) and
 commercial variable recurring payments (cVRP).
 
-> ⚠️ **Evaluation notice**: This project is in an evaluation phase. It isn't covered by standard support and
-> may change without notice. Features may be incomplete or missing. Use at your own risk.
+> ⚠️ **Beta**: This plugin is in [Beta](https://docs.yapily.com/getting-started/glossary#beta). You can use it
+> now, but its coverage may be limited and it may change before general release. The skills give guidance, not
+> guarantees, so test the code they help you write before you use it in production. The Yapily products the
+> skills cover have their own release status; see [Before you start](#before-you-start).
 
 ## Contents
 
@@ -28,8 +30,10 @@ The skills help your agent write integration code. To run that code against Yapi
 
 - **A Yapily account.** Create an application in the [Yapily Console](https://console.yapily.com/) to get an
   **Application ID** and **Application Secret**.
-- **Hosted Pages access.** Hosted Pages is in beta. Contact your Customer Success Manager to enable it.
-- **cVRP and webhooks access, if you need them.** Both are in private beta, also arranged through your
+- **Hosted Pages access.** Hosted Pages is in [Beta](https://docs.yapily.com/getting-started/glossary#beta).
+  Contact your Customer Success Manager to enable it.
+- **cVRP and webhooks access, if you need them.** Both are in
+  [Private Beta](https://docs.yapily.com/getting-started/glossary#private-beta), also arranged through your
   Customer Success Manager.
 
 > 🔒 Keep your Application Secret, consent tokens and webhook secrets out of chat, code and git. The skills
