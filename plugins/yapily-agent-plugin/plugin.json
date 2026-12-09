@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "Yapily",
         "shortDescription": "Build Yapily open banking integrations",
-        "longDescription": "Skills and live documentation search for building Yapily integrations with Hosted Pages: one-off pay-by-bank payments, account and transaction data (AIS), and commercial variable recurring payments (cVRP). Includes the Yapily Docs MCP server so the agent can check API references and the OpenAPI spec as it works.",
+        "longDescription": "Skills for building Yapily integrations with Hosted Pages: one-off pay-by-bank payments, account and transaction data (AIS), and commercial variable recurring payments (cVRP).",
         "developerName": "Yapily",
         "category": "Developer Tools",
         "capabilities": [

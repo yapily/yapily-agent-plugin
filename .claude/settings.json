@@ -3,8 +3,7 @@
     "allow": [
       "WebSearch",
       "WebFetch(domain:docs.yapily.com)",
-      "WebFetch(domain:openapi.yapily.com)",
-      "mcp__yapily-docs"
+      "WebFetch(domain:openapi.yapily.com)"
     ]
   }
 }

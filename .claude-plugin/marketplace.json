@@ -9,7 +9,7 @@
     {
       "name": "yapily-agent-plugin",
       "source": "./plugins/yapily-agent-plugin",
-      "description": "Skills and live docs search for building Yapily pay-by-bank, data (AIS) and cVRP integrations with Hosted Pages."
+      "description": "Skills for building Yapily pay-by-bank, data (AIS) and cVRP integrations with Hosted Pages."
     }
   ]
 }

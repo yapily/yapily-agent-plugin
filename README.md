@@ -6,7 +6,7 @@
 
 Official Yapily plugin for AI coding assistants, in [Beta](https://docs.yapily.com/getting-started/glossary#beta).
 It gives your agent skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account
-data (AIS) and commercial variable recurring payments (cVRP), plus the Yapily Docs MCP server.
+data (AIS) and commercial variable recurring payments (cVRP).
 
 The plugin that ships to users is
 [`plugins/yapily-agent-plugin/`](plugins/yapily-agent-plugin/). Everything else in this repo (evals, CI checks,
@@ -62,23 +62,17 @@ Each skill takes about 1M tokens and 15–30 minutes, which is why evals aren't 
 change a `SKILL.md`. Results go in the gitignored `<skill>-workspace/` folder, and a review viewer opens in
 your browser. For the full rules the command follows, see [`.claude/commands/run-evals.md`](.claude/commands/run-evals.md).
 
-The root `.mcp.json` gives Claude Code sessions in this repo the Yapily Docs MCP server, which eval runs
-need. It's a copy of the plugin's `.mcp.json`; `scripts/check_manifests.py` checks they match.
-
 ## Repository layout
 
 ```
 plugins/yapily-agent-plugin/          The plugin. Only this folder ships to users.
   skills/<skill>/SKILL.md             The skill itself
   .claude-plugin/plugin.json          Claude Code plugin manifest
-  .mcp.json                           Yapily Docs MCP server (Claude Code format)
   plugin.json                         Agent Plugins manifest, with Codex listing details
-  mcp.json                            Yapily Docs MCP server (Agent Plugins format)
   README.md                           User-facing README and directory listing text
   LICENSE, NOTICE                     Licence and attribution
 .claude-plugin/marketplace.json       Claude Code marketplace listing, pointing at the plugin folder
 evals/<skill>/                        Test set and API ground truth for each skill
-.mcp.json                             Copy of the plugin's .mcp.json, for eval runs in this repo
 AGENTS.md                             Rules for agents working in this repo, including how to run evals
 .claude/commands/run-evals.md         The /run-evals command for Claude Code
 scripts/                              CI checks (manifests, eval sets, API endpoints)
@@ -99,7 +93,7 @@ triggers outside the repo, so if you change a trigger file, update the trigger i
 |-------|-----------------|
 | `claude plugin validate --strict .` | Invalid Claude Code plugin or marketplace manifest |
 | `skills-ref validate` | Skills that break the [Agent Skills spec](https://agentskills.io/specification) |
-| `scripts/check_manifests.py` | Manifests that fail their schemas, or that drift out of sync (name, version, MCP URL) |
+| `scripts/check_manifests.py` | Manifests that fail their schemas, or that drift out of sync (name, version, description, licence) |
 | `scripts/check_evals.py` | Malformed eval sets, and eval sets with no matching skill |
 | `scripts/check_api_endpoints.py` | Skills that mention an endpoint missing from Yapily's OpenAPI spec |
 | lychee | Broken links in the READMEs and skills |

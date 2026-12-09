@@ -36,8 +36,9 @@ skill, about 1M tokens and 15–30 minutes. Then go ahead.
 ## Rules for executor runs
 
 - Use model `sonnet` for every subagent. 
-- **Allow docs access:** WebSearch, WebFetch and the yapily-docs MCP tools. Never tell runs to work from
-  memory.
+- **Allow docs access through the web only:** WebSearch and WebFetch. Tell runs not to use any MCP tools,
+  including yapily-docs if the session has it connected. The plugin doesn't ship it, so users won't have it.
+  Never tell runs to work from memory.
 - **Never let executors read `evals/`.** It holds the assertions and the answer key.
   - With-skill runs read `plugins/yapily-agent-plugin/skills/<skill>/SKILL.md` and any files it
     references. Nothing else in the repo.
