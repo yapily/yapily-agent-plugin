@@ -115,6 +115,15 @@ pipeline:
 
                   - step:
                       type: Run
+                      name: Skills send the plugin User-Agent
+                      identifier: check_user_agent
+                      timeout: 5m
+                      spec:
+                        shell: Bash
+                        command: python3 scripts/check_user_agent.py
+
+                  - step:
+                      type: Run
                       name: No secrets committed
                       identifier: gitleaks
                       timeout: 5m

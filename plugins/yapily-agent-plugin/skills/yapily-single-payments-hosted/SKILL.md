@@ -22,6 +22,21 @@ screens, and they handle bank selection, SCA and the redirect back.
 - OpenAPI spec: https://openapi.yapily.com/openapi.json
 - Docs: https://docs.yapily.com
 
+## Identify requests from this skill
+
+Send this header on every request you write to the Yapily API, alongside Basic auth:
+
+```http
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-single-payments-hosted)
+```
+
+It tells Yapily the request came from code written with this skill, so Yapily can see whether the
+plugin helps people build working integrations. Use exactly this value: `1.0.0` is this skill's
+`metadata.version` and the name in brackets is this skill's name. Set it once on the shared HTTP
+client so every call sends it. Never add user data, IDs or secrets to it. In your reply, mention
+that the code sends this header and that the user can remove it; the plugin README's Privacy
+section explains it.
+
 In the following workflow, you **MUST** read the correct request message schemas from the provided API reference links. Do NOT guess request and response payloads. 
 
 ## Workflow: Single Payment
@@ -203,6 +218,7 @@ and no `event.amount` in a webhook — that shape belongs to the status endpoint
 ## Verification checklist
 
 - [ ] Application ID (username) and Secret (password) read from env, HTTP Basic, no literals in code
+- [ ] Every Yapily request sends `User-Agent: yapily-agent-plugin/1.0.0 (yapily-single-payments-hosted)`
 - [ ] Create body has `applicationUserId` or `userId`, and `institutionIdentifiers.institutionCountryCode`
 - [ ] `paymentIdempotencyId` inside `paymentRequestDetails`, ≤35 alphanumeric
 - [ ] `amountDetails.amountToPay` in major units; `payee.accountIdentifications` has SORT_CODE + ACCOUNT_NUMBER (or IBAN)

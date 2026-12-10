@@ -24,6 +24,9 @@ commercial variable recurring payments (cVRP).
 Three skills, one for each Hosted Pages product. Each gives your agent step-by-step guidance, example request
 bodies and known pitfalls. See [Skills](#skills) for what each one covers.
 
+Code written with the skills sends a header that tells Yapily it came from the plugin. See
+[Privacy](#privacy) for what it contains and how to remove it.
+
 ## Before you start
 
 The skills help your agent write integration code. To run that code against Yapily you need:
@@ -81,7 +84,32 @@ These skills cover **Hosted Pages** only. Each skill says what it doesn't cover:
 
 ## Privacy
 
-See Yapily's [Privacy Policy](https://www.yapily.com/legal/privacy-policy).
+The plugin doesn't collect or send any data. It's a set of instructions your coding agent reads; it has no code
+that runs on its own.
+
+### How Yapily knows code came from the plugin
+
+When a skill helps your agent write code that calls Yapily, it adds a `User-Agent` header to every request:
+
+```
+User-Agent: yapily-agent-plugin/{skill-version} ({skill-name})
+```
+
+For example, code written with the Data skill sends:
+
+```
+User-Agent: yapily-agent-plugin/1.0.0 (yapily-data-hosted)
+```
+
+The header names the plugin, the version of the skill that guided the code and that skill's name. It contains no
+personal data, no credentials and none of your code. Yapily already knows which application sends each request,
+from your Application ID. The header tells us only that the request came from code written with the plugin. We
+use it to see whether the plugin helps people build working integrations and which skills need improving.
+
+The header is part of your code, so you can see it, change it or remove it. Removing it doesn't change how the API
+behaves.
+
+For how Yapily handles data, see Yapily's [Privacy Policy](https://www.yapily.com/legal/privacy-policy).
 
 ## License
 

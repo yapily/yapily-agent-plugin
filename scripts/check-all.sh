@@ -63,6 +63,7 @@ run "Skills follow the Agent Skills spec" yes uvx     skills_ref
 run "Manifests stay in sync"             no  python3 python3 scripts/check_manifests.py --offline
 run "Manifests match their schemas"      yes uv      uv run --quiet --no-project --with jsonschema scripts/check_manifests.py
 run "Eval sets are well formed"          no  python3 python3 scripts/check_evals.py
+run "Skills send the plugin User-Agent"  no  python3 python3 scripts/check_user_agent.py
 run "Skill endpoints exist in OpenAPI"   yes python3 python3 scripts/check_api_endpoints.py
 run "Links resolve"                      yes lychee  lychee --config lychee.toml --no-progress README.md "$PLUGIN/README.md" "$PLUGIN/skills/**/SKILL.md"
 run "No secrets in git history"          no  gitleaks gitleaks git --redact --config .gitleaks.toml .
