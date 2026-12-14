@@ -116,7 +116,7 @@ The script prints a summary and exits non-zero if any check fails. It reports a 
 The skill evals aren't part of CI. Run them with `/run-evals` when you change a `SKILL.md` (see
 [Running the evals](#running-the-evals)).
 
-## Feedback
+## Feedback.
 
 - **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-agent-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
