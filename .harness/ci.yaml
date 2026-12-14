@@ -2,7 +2,8 @@
 #
 # Runs in the Engineering org, Agdax project, and clones the repo through the account-level
 # Github connector. Harness imports this file from Git, so changes take effect once committed:
-# pull requests run the pipeline from their own branch, other triggers from main.
+# pull requests run the pipeline from their own branch, other triggers from main. PRs from forks
+# don't trigger it at all, because they'd run their own copy of this file.
 #
 # Triggers (pull request, push to main, nightly) are in .harness/triggers/. Harness stores
 # triggers in Harness, not Git, so create them from those files in the UI or API.

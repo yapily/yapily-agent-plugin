@@ -4,7 +4,7 @@ trigger:
   name: Pull request
   identifier: pull_request
   enabled: true
-  description: Run CI on pull request open, reopen and new commits
+  description: Run CI on pull request open, reopen and new commits, for PRs from branches in this repo
   tags: {}
   orgIdentifier: Engineering
   projectIdentifier: Agdax
@@ -21,7 +21,13 @@ trigger:
           repoName: yapily-agent-plugin
           # Cancel the previous run when new commits land on the same PR.
           autoAbortPreviousExecutions: true
-          payloadConditions: []
+          # Only run PRs from branches in this repo, not forks. A fork PR would run its own
+          # .harness/ci.yaml and scripts (see pipelineBranchName) with this pipeline's access.
+          # A deleted fork has no head repo, so the condition fails closed.
+          payloadConditions:
+            - key: <+trigger.payload.pull_request.head.repo.full_name>
+              operator: Equals
+              value: yapily/yapily-agent-plugin
           headerConditions: []
           actions:
             - Open
