@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **To install and use the plugin, see the [plugin README](plugins/yapily-agent-plugin/README.md).**
-> This page is for contributors.
+> This page is for Yapily maintainers.
 
 Yapily's plugin for AI coding assistants, in [Beta](https://docs.yapily.com/getting-started/glossary#beta).
 It gives your agent skills for building Yapily integrations with Hosted Pages: pay-by-bank payments, account
@@ -120,6 +120,7 @@ The skill evals aren't part of CI. Run them with `/run-evals` when you change a 
 
 - **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-agent-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
+- **Pull requests:** we don't accept pull requests from outside Yapily. Open an issue instead.
 
 ## License
 
