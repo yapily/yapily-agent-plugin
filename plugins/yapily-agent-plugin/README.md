@@ -81,6 +81,7 @@ These skills cover **Hosted Pages** only. Each skill says what it doesn't cover:
 
 - **Bugs and requests:** [open an issue](https://github.com/yapily/yapily-agent-plugin/issues) or contact
   [Yapily support](https://docs.yapily.com/resources/support)
+- **Pull requests:** we don't accept pull requests from outside Yapily. Open an issue instead.
 
 ## Privacy
 
